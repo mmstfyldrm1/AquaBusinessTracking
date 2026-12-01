@@ -1,34 +1,197 @@
-﻿```cshtml
-@model List<AquaBusinessTrackingWebUI.Models.Email.EmailReportRecipientViewModel>
+﻿@model List<AquaBusinessTrackingWebUI.Models.Email.EmailReportRecipientViewModel>
 
 @{
     ViewData["Title"] = "E-posta Rapor Alıcıları";
     Layout = "~/Views/_UserLayout/Index.cshtml";
+
+    var totalCount = Model?.Count ?? 0;
+    var activeCount = Model?.Count(x => x.IsActive) ?? 0;
+    var passiveCount = totalCount - activeCount;
 }
 
-<div class="container-fluid">
+<style>
+    .recipient-header {
+        background: var(--bs-body-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: 12px;
+        padding: 22px;
+    }
 
-    <!-- Sayfa Başlığı -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="mb-1">E-posta Rapor Alıcıları</h4>
-            <p class="text-muted mb-0">
-                Zamanlanmış raporların gönderileceği adresleri yönetin.
-            </p>
+    .recipient-stat {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 10px;
+        padding: 16px;
+        height: 100%;
+        background: var(--bs-body-bg);
+    }
+
+        .recipient-stat .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+    .recipient-table th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        color: var(--bs-secondary-color);
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 14px 16px;
+        background: var(--bs-tertiary-bg);
+    }
+
+    .recipient-table td {
+        padding: 15px 16px;
+        vertical-align: middle;
+    }
+
+    .recipient-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .recipient-email {
+        font-weight: 500;
+        color: var(--bs-body-color);
+    }
+
+    /* Okunabilir rozetler */
+    .recipient-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .recipient-badge-machine {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .recipient-badge-sales {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .recipient-badge-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .recipient-badge-passive {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    .recipient-badge-unknown {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .recipient-modal .modal-content {
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .recipient-modal .modal-header {
+        background: var(--bs-tertiary-bg);
+        padding: 20px 24px;
+    }
+
+    .recipient-modal .modal-body {
+        padding: 24px;
+    }
+
+    .recipient-modal .modal-footer {
+        padding: 16px 24px;
+        background: var(--bs-tertiary-bg);
+    }
+
+    .recipient-modal .form-label {
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .recipient-empty {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+        .recipient-empty i {
+            font-size: 38px;
+            color: var(--bs-secondary-color);
+            margin-bottom: 15px;
+        }
+
+    [data-bs-theme="dark"] .recipient-badge-machine {
+        background: #1e3a5f;
+        color: #bfdbfe;
+    }
+
+    [data-bs-theme="dark"] .recipient-badge-sales {
+        background: #713f12;
+        color: #fde68a;
+    }
+
+    [data-bs-theme="dark"] .recipient-badge-active {
+        background: #14532d;
+        color: #bbf7d0;
+    }
+
+    [data-bs-theme="dark"] .recipient-badge-passive {
+        background: #374151;
+        color: #e5e7eb;
+    }
+
+    [data-bs-theme="dark"] .recipient-badge-unknown {
+        background: #312e81;
+        color: #c7d2fe;
+    }
+</style>
+
+<div class="container-fluid py-3">
+
+    <!-- Başlık -->
+    <div class="recipient-header mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="fas fa-envelope-open-text text-primary"></i>
+                    <span class="text-muted small fw-semibold">RAPOR YÖNETİMİ</span>
+                </div>
+
+                <h4 class="fw-bold mb-1">E-posta Rapor Alıcıları</h4>
+
+                <p class="text-muted mb-0 small">
+                    Zamanlanmış raporların gönderileceği e-posta adreslerini yönetin.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="btn btn-primary px-4"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addRecipientModal">
+                <i class="fas fa-plus me-2"></i>
+                Yeni Alıcı Ekle
+            </button>
         </div>
-
-        <button type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#addRecipientModal">
-            <i class="fas fa-plus"></i> Yeni Alıcı
-        </button>
     </div>
 
     <!-- Bildirimler -->
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show">
+        <div class="alert alert-success alert-dismissible fade show mb-4">
+            <i class="fas fa-check-circle me-2"></i>
             @TempData["Success"]
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
@@ -36,24 +199,91 @@
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show">
+        <div class="alert alert-danger alert-dismissible fade show mb-4">
+            <i class="fas fa-exclamation-circle me-2"></i>
             @TempData["Error"]
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     }
 
-    <!-- Alıcı Listesi -->
-    <div class="card">
-        <div class="card-body">
+    <!-- İstatistikler -->
+    <div class="row g-3 mb-4">
 
+        <div class="col-md-4">
+            <div class="recipient-stat">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Toplam Alıcı</div>
+                        <h4 class="fw-bold mb-0">@totalCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="recipient-stat">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Aktif Alıcı</div>
+                        <h4 class="fw-bold mb-0">@activeCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="recipient-stat">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                        <i class="fas fa-pause-circle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Pasif Alıcı</div>
+                        <h4 class="fw-bold mb-0">@passiveCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Alıcı Listesi -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-transparent border-bottom py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h6 class="fw-bold mb-1">
+                        <i class="fas fa-list-ul text-primary me-2"></i>
+                        Tanımlı E-posta Alıcıları
+                    </h6>
+                    <small class="text-muted">
+                        Rapor gönderim listesinde bulunan adresler
+                    </small>
+                </div>
+
+                <span class="badge bg-primary px-3 py-2">
+                    @totalCount Kayıt
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover recipient-table mb-0">
+
                     <thead>
                         <tr>
-                            <th>Rapor Kodu</th>
+                            <th style="width: 25%">Rapor Türü</th>
                             <th>E-posta Adresi</th>
-                            <th>Durum</th>
-                            <th class="text-end">İşlemler</th>
+                            <th style="width: 15%">Durum</th>
+                            <th class="text-end" style="width: 120px">İşlemler</th>
                         </tr>
                     </thead>
 
@@ -62,37 +292,65 @@
                         {
                             foreach (var item in Model)
                             {
+                                var reportCode = item.ReportCode?.Trim();
+
                                 <tr>
                                     <td>
-                                        <span class="badge bg-info">
-                                            @item.ReportCode
-                                        </span>
+                                        @if (string.Equals(reportCode, "DAILY_MACHINE", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="recipient-badge recipient-badge-machine">
+                                                <i class="fas fa-industry"></i>
+                                                Günlük Makine
+                                            </span>
+                                        }
+                                        else if (string.Equals(reportCode, "DAILY_SALES_SCALE", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="recipient-badge recipient-badge-sales">
+                                                <i class="fas fa-weight"></i>
+                                                Satış Kantar
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="recipient-badge recipient-badge-unknown">
+                                                @(reportCode ?? "-")
+                                            </span>
+                                        }
                                     </td>
 
-                                    <td>@item.EmailAddress</td>
+                                    <td>
+                                        <div class="recipient-email">
+                                            <i class="far fa-envelope text-muted me-2"></i>
+                                            @item.EmailAddress
+                                        </div>
+                                    </td>
 
                                     <td>
                                         @if (item.IsActive)
                                         {
-                                            <span class="badge bg-success">Aktif</span>
+                                            <span class="recipient-badge recipient-badge-active">
+                                                <i class="fas fa-circle" style="font-size:7px"></i>
+                                                Aktif
+                                            </span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">Pasif</span>
+                                            <span class="recipient-badge recipient-badge-passive">
+                                                <i class="fas fa-circle" style="font-size:7px"></i>
+                                                Pasif
+                                            </span>
                                         }
                                     </td>
 
                                     <td class="text-end">
-
-                                        <!-- Düzenle -->
                                         <button type="button"
-                                                class="btn btn-sm btn-warning"
+                                                class="btn btn-sm btn-light border"
+                                                title="Düzenle"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editModal_@item.RecId">
-                                            <i class="fas fa-edit"></i>
+                                            <i class="fas fa-edit text-primary"></i>
                                         </button>
 
-                                        <!-- Sil -->
                                         <form asp-controller="EmailReportRecipient"
                                               asp-action="Delete"
                                               method="post"
@@ -106,11 +364,11 @@
                                                    value="@item.RecId" />
 
                                             <button type="submit"
-                                                    class="btn btn-sm btn-danger">
-                                                <i class="fas fa-trash"></i>
+                                                    class="btn btn-sm btn-light border"
+                                                    title="Sil">
+                                                <i class="fas fa-trash text-danger"></i>
                                             </button>
                                         </form>
-
                                     </td>
                                 </tr>
                             }
@@ -118,16 +376,28 @@
                         else
                         {
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">
-                                    <i class="fas fa-envelope-open fa-2x mb-2"></i>
-                                    <p class="mb-0">Henüz e-posta alıcısı eklenmemiş.</p>
+                                <td colspan="4">
+                                    <div class="recipient-empty">
+                                        <i class="fas fa-envelope-open d-block"></i>
+                                        <h6 class="fw-bold">Henüz alıcı eklenmemiş</h6>
+                                        <p class="text-muted small mb-3">
+                                            Raporların gönderileceği e-posta adreslerini tanımlayabilirsiniz.
+                                        </p>
+                                        <button type="button"
+                                                class="btn btn-sm btn-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#addRecipientModal">
+                                            <i class="fas fa-plus me-1"></i>
+                                            İlk Alıcıyı Ekle
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         }
                     </tbody>
+
                 </table>
             </div>
-
         </div>
     </div>
 
@@ -136,7 +406,7 @@
     {
         foreach (var item in Model)
         {
-            <div class="modal fade"
+            <div class="modal fade recipient-modal"
                  id="editModal_@item.RecId"
                  tabindex="-1"
                  aria-hidden="true">
@@ -151,10 +421,13 @@
                             @Html.AntiForgeryToken()
 
                             <div class="modal-header">
-                                <h5 class="modal-title">
-                                    <i class="fas fa-edit me-2"></i>
-                                    E-posta Alıcısını Düzenle
-                                </h5>
+                                <div>
+                                    <h5 class="modal-title fw-bold">
+                                        <i class="fas fa-edit text-primary me-2"></i>
+                                        Alıcıyı Düzenle
+                                    </h5>
+                                    <small class="text-muted">E-posta alıcı bilgilerini güncelleyin.</small>
+                                </div>
 
                                 <button type="button"
                                         class="btn-close"
@@ -169,20 +442,17 @@
                                        value="@item.RecId" />
 
                                 <div class="mb-3">
-                                    <label class="form-label">Rapor Kodu</label>
+                                    <label class="form-label">Rapor Türü</label>
 
-                                    <select name="ReportCode"
-                                            class="form-select"
-                                            required>
-
-                                        <option value="DAILY_PRODUCTION"
-                                                selected="@(item.ReportCode == "DAILY_PRODUCTION")">
-                                            Günlük Üretim
+                                    <select name="ReportCode" class="form-select" required>
+                                        <option value="DAILY_MACHINE"
+                                                selected="@(string.Equals(item.ReportCode?.Trim(), "DAILY_MACHINE", StringComparison.OrdinalIgnoreCase))">
+                                            Günlük Makine Raporu
                                         </option>
 
-                                        <option value="DAILY_ENERGY"
-                                                selected="@(item.ReportCode == "DAILY_ENERGY")">
-                                            Günlük Enerji
+                                        <option value="DAILY_SALES_SCALE"
+                                                selected="@(string.Equals(item.ReportCode?.Trim(), "DAILY_SALES_SCALE", StringComparison.OrdinalIgnoreCase))">
+                                            Günlük Satış Kantar Raporu
                                         </option>
                                     </select>
                                 </div>
@@ -206,29 +476,28 @@
                                            id="active_@item.RecId"
                                            checked="@item.IsActive" />
 
-                                    <label class="form-check-label"
-                                           for="active_@item.RecId">
-                                        Aktif
-                                    </label>
-
                                     <input type="hidden"
                                            name="IsActive"
                                            value="false" />
+
+                                    <label class="form-check-label"
+                                           for="active_@item.RecId">
+                                        Alıcı aktif
+                                    </label>
                                 </div>
 
                             </div>
 
                             <div class="modal-footer">
                                 <button type="button"
-                                        class="btn btn-secondary"
+                                        class="btn btn-light"
                                         data-bs-dismiss="modal">
                                     İptal
                                 </button>
 
-                                <button type="submit"
-                                        class="btn btn-primary">
-                                    <i class="fas fa-save me-1"></i>
-                                    Güncelle
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save me-2"></i>
+                                    Değişiklikleri Kaydet
                                 </button>
                             </div>
 
@@ -243,7 +512,7 @@
 </div>
 
 <!-- Yeni Alıcı Modalı -->
-<div class="modal fade"
+<div class="modal fade recipient-modal"
      id="addRecipientModal"
      tabindex="-1"
      aria-hidden="true">
@@ -258,10 +527,15 @@
                 @Html.AntiForgeryToken()
 
                 <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-envelope me-2"></i>
-                        Yeni E-posta Alıcısı
-                    </h5>
+                    <div>
+                        <h5 class="modal-title fw-bold">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            Yeni E-posta Alıcısı
+                        </h5>
+                        <small class="text-muted">
+                            Rapor gönderim listesine yeni adresler ekleyin.
+                        </small>
+                    </div>
 
                     <button type="button"
                             class="btn-close"
@@ -271,43 +545,44 @@
 
                 <div class="modal-body">
 
-                    <div class="mb-3">
-                        <label class="form-label">Rapor Kodu</label>
+                    <div class="mb-4">
+                        <label class="form-label">Rapor Türü</label>
 
-                        <select name="ReportCode"
-                                class="form-select"
-                                required>
-
+                        <select name="ReportCode" class="form-select" required>
                             <option value="">Rapor seçiniz</option>
-                            <option value="DAILY_PRODUCTION">Günlük Üretim</option>
-                            <option value="DAILY_ENERGY">Günlük Enerji</option>
+                            <option value="DAILY_MACHINE">Günlük Makine Raporu</option>
+                            <option value="DAILY_SALES_SCALE">Günlük Satış Kantar Raporu</option>
                         </select>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">E-posta Adresi</label>
+                        <label class="form-label">E-posta Adresleri</label>
 
-                        <input type="email"
-                               name="EmailAddress"
-                               class="form-control"
-                               maxlength="320"
-                               placeholder="ornek@firma.com"
-                               required />
+                        <textarea name="EmailAddress"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="ahmet@firma.com&#10;ayse@firma.com"
+                                  required></textarea>
+
+                        <div class="form-text mt-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Birden fazla adresi alt alta, virgül veya noktalı virgülle ayırabilirsiniz.
+                        </div>
                     </div>
 
                 </div>
 
                 <div class="modal-footer">
                     <button type="button"
-                            class="btn btn-secondary"
+                            class="btn btn-light"
                             data-bs-dismiss="modal">
                         İptal
                     </button>
 
                     <button type="submit"
-                            class="btn btn-primary">
-                        <i class="fas fa-save me-1"></i>
-                        Kaydet
+                            class="btn btn-primary px-4">
+                        <i class="fas fa-save me-2"></i>
+                        Alıcıları Kaydet
                     </button>
                 </div>
 
@@ -316,4 +591,3 @@
         </div>
     </div>
 </div>
-```

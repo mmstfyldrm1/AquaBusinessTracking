@@ -1,23 +1,19 @@
-﻿@using DTOLayer.Dtos.MachineStopDtos
+﻿@using DTOLayer.Dtos.MachineDurationDTOs.MachineStopDTOs
 
 @{
     ViewData["Title"] = "GetMachineStopList";
     Layout = "~/Views/_UserLayout/Index.cshtml";
-    int counter = 0;
+
+    int counter = 1;
+
     var controller = "MachineStop/GetMachineStopList";
-    string actionName = string.Empty;
-
-    if (ViewBag.FavMenu == 1)
-    {
-        actionName = "DeleteFavorite";
-    }
-    else
-    {
-        actionName = "AddFavorite";
-    }
-
+    string actionName = ViewBag.FavMenu == 1
+        ? "DeleteFavorite"
+        : "AddFavorite";
 }
-@model List<MachineStopDto>
+
+@model List<MachineStopDTO>
+
 <style>
     .table-action {
         font-size: 18px;
@@ -51,12 +47,15 @@
         color: #b02a37 !important;
     }
 </style>
+
 <div class="d-flex justify-content-between align-items-center">
     <h6 class="mb-0 text-uppercase">Makine Duruş Takip Sistemi</h6>
+
     <a asp-controller="UserDashboard"
        asp-action="@actionName"
        asp-route-url="@controller"
        class="btn btn-light btn-sm border rounded-pill px-3">
+
         <i class="bx @(ViewBag.FavMenu == 1 ? "bxs-star text-warning" : "bx-star text-secondary") me-1"></i>
 
         @(ViewBag.FavMenu == 1 ? "Favorilerde" : "Favorilere Ekle")
@@ -70,15 +69,16 @@
 
         <div class="table-responsive">
             <table id="example2" class="table table-striped table-bordered">
+
                 <thead>
                     <tr>
                         <th>#</th>
                         <th>Başlangıç Saati</th>
                         <th>Bitiş Saati</th>
                         <th>Süre Kaybı (dk)</th>
-                        <th>Kopma Yeri</th>
+                        <th>Duruş Noktası</th>
                         <th>Duruş Nedeni</th>
-                        <th>Ekipman</th>
+                        <th>Neden Kategorisi</th>
                         <th>Açıklama</th>
                         <th>Vardiya</th>
                         <th>Kayıt Tarihi</th>
@@ -89,14 +89,13 @@
                 </thead>
 
                 <tbody>
-
                     @foreach (var item in Model)
                     {
                         <tr>
                             <td>@counter</td>
 
                             <td>
-                                @(item.StartTime?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                                @item.StartTime.ToString("dd.MM.yyyy HH:mm")
                             </td>
 
                             <td>
@@ -104,26 +103,27 @@
                             </td>
 
                             <td>
-                                @(item.DowntimeDuration ?? 0)
+                                @item.DowntimeDuration
                             </td>
 
                             <td>
-                                @item.PointofRupture
+                                @item.StopPointName
                             </td>
 
                             <td>
-                                @item.ReasonDisconnection
+                                @item.StopReasonName
                             </td>
 
                             <td>
-                                @item.Equipment
-                            </td>
-                            <td>
-                                @item.Explanation
+                                @(item.StopEquipmentName ?? "-")
                             </td>
 
                             <td>
-                                @item.ShiftName
+                                @(item.Explanation ?? "-")
+                            </td>
+
+                            <td>
+                                @(item.ShiftName ?? "-")
                             </td>
 
                             <td>
@@ -131,7 +131,7 @@
                             </td>
 
                             <td>
-                                @item.CreatedByName
+                                @(item.CreatedByName ?? "-")
                             </td>
 
                             <td>
@@ -140,11 +140,13 @@
 
                             <td>
                                 <div class="d-flex align-items-center gap-3">
+
                                     <!-- Güncelle -->
                                     <a href="javascript:void(0);"
                                        class="table-action text-warning"
                                        onclick="openModal(@item.RecId)"
                                        title="Güncelle">
+
                                         <ion-icon name="pencil-outline"></ion-icon>
                                     </a>
 
@@ -158,6 +160,7 @@
                                                 class="table-action delete-action"
                                                 onclick="return confirm('Silinsin mi?');"
                                                 title="Sil">
+
                                             <ion-icon name="trash-outline"></ion-icon>
                                         </button>
 
@@ -165,12 +168,10 @@
 
                                 </div>
                             </td>
-
                         </tr>
 
                         counter++;
                     }
-
                 </tbody>
 
                 <tfoot>
@@ -179,9 +180,9 @@
                         <th>Başlangıç Saati</th>
                         <th>Bitiş Saati</th>
                         <th>Süre Kaybı (dk)</th>
-                        <th>Kopma Yeri</th>
+                        <th>Duruş Noktası</th>
                         <th>Duruş Nedeni</th>
-                        <th>Ekipman</th>
+                        <th>Neden Kategorisi</th>
                         <th>Açıklama</th>
                         <th>Vardiya</th>
                         <th>Kayıt Tarihi</th>
@@ -208,7 +209,140 @@
 <div id="modalContainer"></div>
 
 
+
 <script>
+
+    // Modal innerHTML ile eklendiği için içindeki <script> çalışmaz.
+    // Select2, süre hesabı ve submit burada kuruluyor.
+    function initMachineStopModal(modalEl, modal) {
+
+        const $modal = $(modalEl);
+
+        // ---------- SELECT2 ----------
+        $modal.find('.js-select2').each(function () {
+
+            const $select = $(this);
+
+            $select.select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: $select.data('placeholder') || 'Seçiniz',
+                allowClear: !$select.prop('required'),
+                // Liste modal'ın içine çizilsin; yoksa arama kutusuna yazılamaz
+                dropdownParent: $modal,
+                minimumResultsForSearch: $select.data('search') === false ? Infinity : 0,
+                language: {
+                    noResults: () => 'Sonuç bulunamadı',
+                    searching: () => 'Aranıyor...'
+                }
+            });
+
+            // Seçim yapılınca kırmızı çerçeveyi kaldır
+            $select.on('change', () => $select.removeClass('is-invalid'));
+        });
+
+        // Açılınca arama kutusuna odaklan
+        $modal.on('select2:open', () => {
+            setTimeout(() => {
+                const search = document.querySelector('.select2-container--open .select2-search__field');
+                if (search) search.focus();
+            }, 0);
+        });
+
+        // ---------- SÜRE HESABI ----------
+        const startInput = modalEl.querySelector('.js-stop-start');
+        const endInput = modalEl.querySelector('.js-stop-end');
+        const durationInput = modalEl.querySelector('.js-stop-duration');
+        const timeError = modalEl.querySelector('.js-time-error');
+
+        function calculateDuration() {
+
+            timeError.style.display = 'none';
+            endInput.classList.remove('is-invalid');
+
+            if (!startInput.value || !endInput.value) {
+                durationInput.value = '';
+                return true;
+            }
+
+            const diff = (new Date(endInput.value) - new Date(startInput.value)) / 60000;
+
+            if (diff < 0) {
+                durationInput.value = '';
+                timeError.style.display = 'block';
+                endInput.classList.add('is-invalid');
+                return false;
+            }
+
+            durationInput.value = Math.round(diff);
+            return true;
+        }
+
+        startInput.addEventListener('change', calculateDuration);
+        endInput.addEventListener('change', calculateDuration);
+        calculateDuration();
+
+        // ---------- SUBMIT ----------
+        const form = modalEl.querySelector('form');
+
+        form.addEventListener('submit', function (e) {
+
+            e.preventDefault();
+
+            // Zorunlu select2 alanlarını kontrol et
+            let valid = true;
+
+            $modal.find('.js-select2[required]').each(function () {
+                if (!$(this).val()) {
+                    $(this).addClass('is-invalid');
+                    valid = false;
+                }
+            });
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                valid = false;
+            }
+
+            if (!calculateDuration())
+                valid = false;
+
+            if (!valid)
+                return;
+
+            const submitButton = form.querySelector('button[type=submit]');
+            submitButton.disabled = true;
+
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form)
+            })
+            .then(async r => {
+
+                const data = await r.json().catch(() => ({}));
+
+                if (r.ok && data.success !== false) {
+                    modal.hide();
+                    location.reload();
+                    return;
+                }
+
+                alert(data.message || 'Kayıt sırasında bir hata oluştu.');
+                submitButton.disabled = false;
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Sunucuya ulaşılamadı.');
+                submitButton.disabled = false;
+            });
+        });
+
+        // Modal kapanınca select2'leri temizle
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            $modal.find('.js-select2').select2('destroy');
+        });
+    }
+
     function openModal(id = null) {
 
         const url = id
@@ -216,138 +350,39 @@
             : `/MachineStop/Edit`;
 
         fetch(url)
-            .then(r => r.text())
+            .then(async r => {
+
+                const contentType = r.headers.get('content-type') || '';
+
+                if (contentType.includes('application/json')) {
+                    const data = await r.json();
+                    throw new Error(data.message || 'İşlem yapılamadı.');
+                }
+
+                if (!r.ok)
+                    throw new Error(`Form yüklenemedi (${r.status}).`);
+
+                return r.text();
+            })
             .then(html => {
 
                 document.getElementById('modalContainer').innerHTML = html;
 
                 const modalEl = document.getElementById('machineStopModal');
+
+                if (!modalEl)
+                    throw new Error('Modal elementi bulunamadı.');
+
                 const modal = new bootstrap.Modal(modalEl);
 
+                initMachineStopModal(modalEl, modal);
+
                 modal.show();
-
-
-                // =====================================================
-                // SELECT2
-                // =====================================================
-
-                $('#machineStopModal .select2-machine-stop').select2({
-                    dropdownParent: $('#machineStopModal'),
-                    width: '100%',
-                    placeholder: function () {
-                        return $(this).data('placeholder');
-                    },
-                    allowClear: true,
-                    language: {
-                        noResults: function () {
-                            return "Sonuç bulunamadı";
-                        },
-                        searching: function () {
-                            return "Aranıyor...";
-                        }
-                    }
-                });
-
-
-                // =====================================================
-                // BAŞLANGIÇ - BİTİŞ SÜRE HESAPLAMA
-                // =====================================================
-
-                const startInput = modalEl.querySelector(
-                    '[name="Entity.StartTime"]'
-                );
-
-                const endInput = modalEl.querySelector(
-                    '[name="Entity.EndTime"]'
-                );
-
-                const durationInput = modalEl.querySelector(
-                    '[name="Entity.DowntimeDuration"]'
-                );
-
-
-                function calculateDuration() {
-
-                    if (!startInput || !endInput || !durationInput)
-                        return;
-
-                    if (!startInput.value || !endInput.value) {
-                        durationInput.value = '';
-                        return;
-                    }
-
-
-                    const start = new Date(startInput.value);
-                    const end = new Date(endInput.value);
-
-
-                    // Dakika cinsinden fark
-                    const differenceMs = end - start;
-
-                    const differenceMinutes =
-                        differenceMs / (1000 * 60);
-
-
-                    // Bitiş başlangıçtan küçükse
-                    if (differenceMinutes < 0) {
-
-                        durationInput.value = '';
-
-                        return;
-                    }
-
-
-                    // Dakikayı yaz
-                    durationInput.value =
-                        differenceMinutes.toFixed(2);
-                }
-
-
-                // Başlangıç değiştiğinde
-                startInput?.addEventListener(
-                    'change',
-                    calculateDuration
-                );
-
-
-                // Bitiş değiştiğinde
-                endInput?.addEventListener(
-                    'change',
-                    calculateDuration
-                );
-
-
-                // Edit ekranında mevcut değerler varsa
-                calculateDuration();
-
-
-                // =====================================================
-                // FORM SUBMIT
-                // =====================================================
-
-                const form = modalEl.querySelector('form');
-
-                form.addEventListener('submit', function (e) {
-
-                    e.preventDefault();
-
-                    fetch('/MachineStop/Edit', {
-                        method: 'POST',
-                        body: new FormData(this)
-                    })
-                    .then(r => {
-
-                        if (r.ok) {
-
-                            modal.hide();
-
-                            location.reload();
-                        }
-
-                    });
-
-                });
-
+            })
+            .catch(error => {
+                console.error(error);
+                alert(error.message);
             });
     }
+
 </script>

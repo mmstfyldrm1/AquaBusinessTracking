@@ -1,12 +1,14 @@
-﻿using DTOLayer.Dtos.AdminDashboardDtos;
-using DTOLayer.Dtos.MachineStopDtos;
+﻿
+
+
+using DTOLayer.Dtos.MachineDurationDTOs.MachineStopDTOs;
 
 namespace BusinessLayer.Abstract
 {
-    public interface IMachineStopService : IGenericService<MachineStopDto, CreateMachineStopDto, UpdateMachineStopDto>
+    public interface IMachineStopService : IGenericService<MachineStopDTO, CreateMachineStopDTO, UpdateMachineStopDTO>
     {
-        public Task<List<MachineStopDto>> GetWithDetails();
+        public Task<List<MachineStopDTO>> GetWithDetails();
 
-        public Task<List<StopChartDto>> GetStopChart();
+
     }
 }

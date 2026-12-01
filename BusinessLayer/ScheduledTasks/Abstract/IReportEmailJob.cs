@@ -5,5 +5,9 @@
         Task SendDailyTestReportAsync(List<string> emailAddresses);
 
         Task SendDailyMachineReportAsync();
+
+        Task SendDailySalesScaleReportAsync();
+
+        Task SendGetMachinePeriodReportAsync();
     }
 }

@@ -1,4 +1,5 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
+using AquaBusinessTrackingWebUI.Models.DetailProduction;
 using AquaBusinessTrackingWebUI.Services;
 using DTOLayer.Dtos.Integrations;
 using DTOLayer.Dtos.SentezIntegrationsDtos.SentezIntegrationProductionDtos;

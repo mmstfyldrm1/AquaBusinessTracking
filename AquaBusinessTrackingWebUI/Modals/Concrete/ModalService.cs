@@ -1,5 +1,5 @@
 ﻿using AquaBusinessTrackingWebUI.Modals.Abstract;
-using AquaBusinessTrackingWebUI.Models;
+using AquaBusinessTrackingWebUI.Models.UIGenericModal;
 
 namespace AquaBusinessTrackingWebUI.Modals.Concrete
 {

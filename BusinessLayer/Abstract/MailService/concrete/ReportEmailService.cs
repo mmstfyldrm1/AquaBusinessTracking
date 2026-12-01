@@ -13,14 +13,16 @@ namespace BusinessLayer.Abstract.MailService.concrete
         private readonly IEmailTemplateService _emailTemplateService;
         private readonly IReportFileService _reportFileService;
         private readonly IMachineDailyReportService _machineDailyReportService;
+        private readonly ISalesScaleReportService _salesScaleReportService;
 
-        public ReportEmailService(IPdfReportService pdfReportService, IEmailService emailService, IEmailTemplateService emailTemplateService, IReportFileService reportFileService, IMachineDailyReportService machineDailyReportService)
+        public ReportEmailService(IPdfReportService pdfReportService, IEmailService emailService, IEmailTemplateService emailTemplateService, IReportFileService reportFileService, IMachineDailyReportService machineDailyReportService, ISalesScaleReportService salesScaleReportService)
         {
             _pdfReportService = pdfReportService;
             _emailService = emailService;
             _emailTemplateService = emailTemplateService;
             _reportFileService = reportFileService;
             _machineDailyReportService = machineDailyReportService;
+            _salesScaleReportService = salesScaleReportService;
         }
 
         public async Task SendTestReportAsync(string recipientEmail)
@@ -137,6 +139,135 @@ namespace BusinessLayer.Abstract.MailService.concrete
             {
                 throw new InvalidOperationException(
                     $"Makine raporu e-postası gönderilemedi: {result.ErrorMessage}");
+            }
+        }
+
+        public async Task SendSalesScaleReportAsync(string recipientEmail, DateTime reportDate)
+        {
+            var report = await _salesScaleReportService.GetDailyReportAsync(reportDate);
+
+            // Kayıt yoksa PDF'siz bilgi maili
+            if (report.TotalCount == 0)
+            {
+                var emptyBody = _emailTemplateService.Render(
+                    "DefaultNotification",
+                    new Dictionary<string, string>
+                    {
+                        ["Title"] = "Günlük Satış Kantar Raporu",
+                        ["Message"] = $"{reportDate:dd.MM.yyyy} tarihinde kantar kaydı bulunmamaktadır.",
+                        ["Date"] = DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+                    });
+
+                var emptyResult = await _emailService.SendEmailAsync(new EmailRequestDto
+                {
+                    To = new List<string> { recipientEmail },
+                    Subject = $"Günlük Satış Kantar Raporu ({reportDate:dd.MM.yyyy}) - Kayıt Yok",
+                    HtmlBody = emptyBody
+                });
+
+                if (!emptyResult.Success)
+                    throw new InvalidOperationException(
+                        $"Satış kantar bilgi e-postası gönderilemedi: {emptyResult.ErrorMessage}");
+
+                return;
+            }
+
+            var pdfBytes = _pdfReportService.GenerateSalesScaleReportPdf(report);
+
+            var attachment = new EmailAttachmentDto
+            {
+                FileName = $"SatisKantarRapor_{reportDate:yyyyMMdd}.pdf",
+                ContentType = "application/pdf",
+                Content = pdfBytes
+            };
+
+            var culture = new System.Globalization.CultureInfo("tr-TR");
+
+            var htmlBody = _emailTemplateService.Render(
+                "DefaultNotification",
+                new Dictionary<string, string>
+                {
+                    ["Title"] = "Günlük Satış Kantar Raporu",
+                    ["Message"] = $"{reportDate:dd.MM.yyyy} tarihli satış kantar raporu ektedir. " +
+                                  $"Toplam {report.TotalCount} kayıt, " +
+                                  $"toplam kantar miktarı {report.TotalScale.ToString("N2", culture)}.",
+                    ["Date"] = DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+                });
+
+            var result = await _emailService.SendEmailAsync(new EmailRequestDto
+            {
+                To = new List<string> { recipientEmail },
+                Subject = $"Günlük Satış Kantar Raporu ({reportDate:dd.MM.yyyy})",
+                HtmlBody = htmlBody,
+                Attachments = new List<EmailAttachmentDto> { attachment }
+            });
+
+            if (!result.Success)
+                throw new InvalidOperationException(
+                    $"Satış kantar raporu e-postası gönderilemedi: {result.ErrorMessage}");
+        }
+
+        public async Task SendMachinePeriodReportAsync(List<string> recipients, DateTime endDate)
+        {
+            // Rapor ve PDF tek sefer üretiliyor
+            var report = await _machineDailyReportService
+                .GetPeriodReportAsync(endDate, 30);
+
+            if (report == null)
+                throw new InvalidOperationException(
+                    "30 günlük makine raporu oluşturulamadı. Makine bulunamadı.");
+
+            var pdfBytes = _pdfReportService
+                .GenerateMachinePeriodReportPdf(report);
+
+            var attachment = new EmailAttachmentDto
+            {
+                FileName = $"MakineDonemRapor_{report.StartDate:yyyyMMdd}_{report.EndDate:yyyyMMdd}.pdf",
+                ContentType = "application/pdf",
+                Content = pdfBytes
+            };
+
+            var htmlBody = _emailTemplateService.Render(
+                "DefaultNotification",
+                new Dictionary<string, string>
+                {
+                    ["Title"] = "30 Günlük Makine Üretim Raporu",
+                    ["Message"] = $"{report.MachineName} için " +
+                                  $"{report.StartDate:dd.MM.yyyy} - {report.EndDate:dd.MM.yyyy} " +
+                                  $"dönemine ait rapor ektedir.",
+                    ["Date"] = DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+                });
+
+            var subject = $"{report.MachineName} - 30 Günlük Makine Raporu " +
+                          $"({report.StartDate:dd.MM.yyyy} - {report.EndDate:dd.MM.yyyy})";
+
+            var failed = new List<string>();
+
+            foreach (var recipient in recipients)
+            {
+                try
+                {
+                    var result = await _emailService.SendEmailAsync(new EmailRequestDto
+                    {
+                        To = new List<string> { recipient },
+                        Subject = subject,
+                        HtmlBody = htmlBody,
+                        Attachments = new List<EmailAttachmentDto> { attachment }
+                    });
+
+                    if (!result.Success)
+                        failed.Add($"{recipient} ({result.ErrorMessage})");
+                }
+                catch (Exception ex)
+                {
+                    failed.Add($"{recipient} ({ex.Message})");
+                }
+            }
+
+            if (failed.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    $"30 günlük makine raporu bazı alıcılara gönderilemedi: {string.Join(", ", failed)}");
             }
         }
     }

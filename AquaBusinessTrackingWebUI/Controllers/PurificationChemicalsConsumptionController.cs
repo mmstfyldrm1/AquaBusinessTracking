@@ -1,4 +1,5 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
+using AquaBusinessTrackingWebUI.Models.UIGenericModal;
 using AquaBusinessTrackingWebUI.Services;
 using DTOLayer.Dtos.PurificationChemicalsConsumptionDtos;
 using DTOLayer.Dtos.SentezIntegrationsDtos;

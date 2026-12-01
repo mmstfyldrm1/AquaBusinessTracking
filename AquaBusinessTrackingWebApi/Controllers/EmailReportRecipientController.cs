@@ -18,7 +18,7 @@ namespace AquaBusinessTrackingWebApi.Controllers
             _service = service;
         }
 
-        [HttpGet]
+        [HttpGet("list")]
         public async Task<IActionResult> GetList()
         {
             var result = await _service.GetList();

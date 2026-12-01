@@ -2,6 +2,7 @@
 using DataAccsessLayer.Concrete.UoW;
 using DTOLayer.Dtos.Integrations;
 using EntityLayer.Concrete;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessLayer.Concrete.Integrations
 {
@@ -12,32 +13,37 @@ namespace BusinessLayer.Concrete.Integrations
         public PlcService(IUnitOfWork uow) => _uow = uow;
         public async Task<List<PlcReadingDto>> GetLastReadingsAsync(int machineId, int count = 50)
         {
-            var tags = (await _uow.Repository<DB_PlcTags>().TGetAll())
+            var tags = await _uow.Repository<DB_PlcTags>().Query()
                 .Where(t => t.MachineId == machineId && t.IsActive)
-                .ToList();
+                .ToListAsync();
 
-            var result = new List<PlcReadingDto>();
+            if (tags.Count == 0) return new List<PlcReadingDto>();
 
-            foreach (var tag in tags)
-            {
-                var lastReading = (await _uow.Repository<DB_PlcReading>().TGetAll())
-                    .Where(r => r.PlcTagId == tag.RecId)
-                    .OrderByDescending(r => r.ReadingTime)
-                    .FirstOrDefault();
+            var tagIds = tags.Select(t => t.RecId).ToList();
 
-                if (lastReading is null) continue;
+            var lastReadings = await _uow.Repository<DB_PlcReading>().Query()
+                .Where(r => tagIds.Contains(r.PlcTagId))
+                .GroupBy(r => r.PlcTagId)
+                .Select(g => g.OrderByDescending(r => r.ReadingTime).FirstOrDefault())
+                .ToListAsync();
 
-                result.Add(new PlcReadingDto
+            var tagMap = tags.ToDictionary(t => t.RecId);
+
+            return lastReadings
+                .Where(r => r != null)
+                .Select(r =>
                 {
-                    DisplayName = tag.DisplayName,
-                    Group = tag.Group,
-                    Unit = tag.Unit,
-                    Value = lastReading.Value,
-                    ReadingTime = lastReading.ReadingTime
-                });
-            }
-
-            return result;
+                    var tag = tagMap[r.PlcTagId];
+                    return new PlcReadingDto
+                    {
+                        DisplayName = tag.DisplayName,
+                        Group = tag.Group,
+                        Unit = tag.Unit,
+                        Value = r.Value,
+                        ReadingTime = r.ReadingTime
+                    };
+                })
+                .ToList();
         }
 
 

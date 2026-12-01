@@ -268,10 +268,23 @@
                     <div class="menu-title">Yaş Kısım</div>
                 </a>
                 <ul>
+                    @if (CurrentUser.HasPermission("YASKISIM.MachineStopPoint.View"))
+                    {
+                        <li><a href="~/MachineStopPoint/MachineStopPointList"><ion-icon name="ellipse-outline"></ion-icon>Duruş Noktaları</a></li>
+                    }
+                    @if (CurrentUser.HasPermission("YASKISIM.MachineStopReason.View"))
+                    {
+                        <li><a href="~/MachineStopReason/MachineStopReasonList"><ion-icon name="ellipse-outline"></ion-icon>Duruş Nedenleri</a></li>
+                    }
+                    @if (CurrentUser.HasPermission("YASKISIM.MachineStopEquipment.View"))
+                    {
+                        <li><a href="~/MachineStopEquipment/MachineStopEquipmentList"><ion-icon name="ellipse-outline"></ion-icon>Duruş Ekipmanları</a></li>
+                    }
                     @if (CurrentUser.HasPermission("YASKISIM.MachineStop.View"))
                     {
                         <li><a href="~/MachineStop/GetMachineStopList"><ion-icon name="ellipse-outline"></ion-icon>Duruş Kayıtları</a></li>
                     }
+
                 </ul>
             </li>
         }
@@ -511,6 +524,11 @@
                     @if (CurrentUser.HasPermission("AYARLAR.Shift.View") || CurrentUser.HasRole("Admin"))
                     {
                         <li><a href="~/Shift/GetShiftList"><ion-icon name="ellipse-outline"></ion-icon>Vardiya Listesi</a></li>
+                    }
+
+                    @if (CurrentUser.HasPermission("AYARLAR.EmailReportRecipient.View") || CurrentUser.HasRole("Admin"))
+                    {
+                        <li><a href="~/EmailReportRecipient/Index"><ion-icon name="ellipse-outline"></ion-icon>Email Rapor Alıcıları</a></li>
                     }
 
                 </ul>

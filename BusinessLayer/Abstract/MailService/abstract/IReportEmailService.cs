@@ -13,5 +13,8 @@ namespace BusinessLayer.Abstract.MailService.@abstract
 
         Task SendMachineDailyReportAsync(string recipientEmail, DateTime reportDate);
 
+        Task SendSalesScaleReportAsync(string recipientEmail, DateTime reportDate);
+
+        Task SendMachinePeriodReportAsync(List<string> recipients, DateTime endDate);
     }
 }

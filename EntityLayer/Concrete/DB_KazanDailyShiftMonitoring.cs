@@ -20,5 +20,7 @@ namespace EntityLayer.Concrete
         public int Permission { get; set; }
 
 
+
+
     }
 }

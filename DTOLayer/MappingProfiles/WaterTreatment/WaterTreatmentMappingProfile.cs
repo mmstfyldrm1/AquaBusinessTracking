@@ -4,8 +4,6 @@ using DTOLayer.Dtos.BasinDtos.BasinMeasurement;
 using DTOLayer.Dtos.MassWasteDtos.MassWasteBalanceDtos;
 using DTOLayer.Dtos.MassWasteDtos.MassWasteSupplierDtos;
 using DTOLayer.Dtos.PurificationChemicalsConsumptionDtos;
-using DTOLayer.Dtos.TestDtos.TestDetailDtos;
-using DTOLayer.Dtos.TestDtos.TestHeadDtos;
 using EntityLayer.Concrete;
 
 namespace DTOLayer.MappingProfiles.WaterTreatment
@@ -43,23 +41,9 @@ namespace DTOLayer.MappingProfiles.WaterTreatment
                   x => x.MapFrom(s => s.Shift != null ? s.Shift.ShiftName : null));
             #endregion
 
-            #region Test
 
-            CreateMap<DB_TestHeader, CreateTestHeadDto>().ReverseMap();
-            CreateMap<DB_TestHeader, UpdateTestHeadDto>().ReverseMap();
-            CreateMap<DB_TestHeader, TestHeadDto>().ReverseMap();
 
-            CreateMap<DB_TestHeader, TestHeadDto>()
-                .ForMember(x => x.ShiftName,
-                    x => x.MapFrom(s => s.Shift != null ? s.Shift.ShiftName : null))
-                .ForMember(x => x.CreatedByName,
-                    x => x.MapFrom(s => s.AppUser != null ? s.AppUser.UserName : null));
 
-            CreateMap<DB_TestDetail, CreateTestDetailDto>().ReverseMap();
-            CreateMap<DB_TestDetail, UpdateTestDetailDto>().ReverseMap();
-            CreateMap<DB_TestDetail, TestDetailDto>().ReverseMap();
-
-            #endregion
 
             #region Mass Waste Balance
 

@@ -97,11 +97,6 @@ namespace EntityLayer.Concrete
         [JsonIgnore]
         public ICollection<DB_LogisticsTrackingReport> LogisticsTrackingReports { get; set; }
 
-
-        [JsonIgnore]
-        public ICollection<DB_TestHeader> TestHeader { get; set; }
-
-
         [JsonIgnore]
         public ICollection<DB_CirculationTankAirPressureMeasurementTurbidity> CirculationTankAirPressureMeasurementTurbidities { get; set; }
 
@@ -160,6 +155,15 @@ namespace EntityLayer.Concrete
 
         [JsonIgnore]
         public ICollection<DB_ShipmentOrderPlan> ShipmentOrderPlan { get; set; }
+
+        [JsonIgnore]
+        public ICollection<DB_MachineStopPoint> MachineStopPoint { get; set; }
+
+        [JsonIgnore]
+        public ICollection<DB_MachineStopReason> MachineStopReason { get; set; }
+
+        [JsonIgnore]
+        public ICollection<DB_MachineStopEquipment> MachineStopEquipment { get; set; }
 
         public DateTime? InsertDate { get; set; }
 

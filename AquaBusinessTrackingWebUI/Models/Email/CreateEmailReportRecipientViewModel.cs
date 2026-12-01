@@ -9,10 +9,11 @@ namespace AquaBusinessTrackingWebUI.Models.Email
         [StringLength(100)]
         public string ReportCode { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "E-posta adresi zorunludur.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
-        [StringLength(320)]
+        [Required(ErrorMessage = "En az bir e-posta adresi giriniz.")]
+        [StringLength(5000)]
         public string EmailAddress { get; set; } = string.Empty;
+
+        public bool? IsActive { get; set; }
 
     }
 }

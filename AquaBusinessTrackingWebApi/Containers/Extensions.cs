@@ -103,10 +103,6 @@ namespace AquaBusinessTrackingWebApi.Containers
             Services.AddScoped<IVechileFuelLogsService, VechileFuelLogsManager>();
             Services.AddScoped<IDailyShipmentPlanRepository, DailyShipmentPlanRepository>();
             Services.AddScoped<IDailyShipmentPlanService, DailyShipmentPlanManager>();
-            Services.AddScoped<ITestHeadRepository, TestHeadRepository>();
-            Services.AddScoped<ITestHeadService, TestHeadManager>();
-            Services.AddScoped<ITestDetailRepository, TestDetailRepository>();
-            Services.AddScoped<ITestDetailService, TestDetailManager>();
             Services.AddScoped<ISentezAllDataRepository, SentezAllDataRepository>();
             Services.AddScoped<ISentezAllDataService, SentezAllDataManager>();
             Services.AddScoped<ISentezNotOrdersRepository, SentezNotOrdersRepository>();
@@ -173,14 +169,20 @@ namespace AquaBusinessTrackingWebApi.Containers
             Services.AddScoped<IShipmentOrderPlanService, ShipmentOrderPlanManager>();
             Services.AddScoped<IShipmentOrderPlanDetailRepository, ShipmentOrderPlanDetailRepository>();
             Services.AddScoped<IShipmentOrderPlanDetailService, ShipmentOrderPlanDetailManager>();
+            Services.AddScoped<IMachineStopEquipmentRepository, MachineStopEquipmentRepository>();
+            Services.AddScoped<IMachineStopEquipmentService, MachineStopEquipmentManager>();
             Services.AddScoped<GenerateTokenService>();
             Services.AddScoped<IQueryService, QueryManager>();
             Services.AddScoped<IQueryRepository, QueryRepository>();
             Services.AddScoped<ISentezSupplierQueryService, SentezSupplierQueryManager>();
             Services.AddScoped<IMachineDailyReportService, MachineDailyReportManager>();
-
+            Services.AddScoped<IMachineStopPointRepository, MachineStopPointRepository>();
+            Services.AddScoped<IMachineStopPointService, MachineStopPointManager>();
+            Services.AddScoped<IMachineStopReasonRepository, MachineStopReasonRepository>();
+            Services.AddScoped<IMachineStopReasonService, MachineStopReasonManager>();
             Services.AddScoped<IPdfReportService, PdfReportService>();
             Services.AddScoped<IMachineDailyReportService, MachineDailyReportManager>();
+            Services.AddScoped<ISalesScaleReportService, SalesScaleReportManager>();
 
             Services.AddScoped<IReportEmailService, ReportEmailService>();
             Services.AddScoped<IReportEmailJob, ReportEmailJob>();

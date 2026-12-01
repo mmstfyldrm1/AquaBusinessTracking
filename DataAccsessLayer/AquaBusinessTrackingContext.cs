@@ -44,8 +44,8 @@ namespace DataAccsessLayer
         public DbSet<DB_Shift> Db_Shift { get; set; }
         public DbSet<DB_StarchAnalysisHeading> Db_StarchAnalysisHeading { get; set; }
         public DbSet<DB_StarchAnalysisHeadingDetail> Db_StarchAnalysisHeadingDetail { get; set; }
-        public DbSet<DB_TestDetail> Db_TestDetail { get; set; }
-        public DbSet<DB_TestHeader> Db_TestHeader { get; set; }
+        public DbSet<DB_MachineStopReason> Db_MachineStopReason { get; set; }
+        public DbSet<DB_MachineStopPoint> Db_MachineStopPoint { get; set; }
         public DbSet<DB_VechileFuelLogs> Db_VechileFuelLogs { get; set; }
         public DbSet<DB_DailyShipmentPlan> Db_DailyShipmentPlan { get; set; }
         public DbSet<DB_WastePaperControl> Db_WastePaperControl { get; set; }
@@ -80,6 +80,7 @@ namespace DataAccsessLayer
         public DbSet<DB_ShipmentOrderPlan> Db_ShipmentOrderPlan { get; set; }
         public DbSet<DB_ShipmentOrderPlanDetail> Db_ShipmentOrderPlanDetail { get; set; }
         public DbSet<DB_EmailReportRecipient> Db_EmailReportRecipient { get; set; }
+        public DbSet<DB_MachineStopEquipment> Db_MachineStopEquipment { get; set; }
 
     }
 }

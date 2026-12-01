@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using AquaBusinessTrackingWebUI.Services;
 using DTOLayer.Dtos.AdminDashboardDtos;
 using DTOLayer.Dtos.PapperMachineChemicalDtos;

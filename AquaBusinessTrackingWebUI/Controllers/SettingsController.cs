@@ -1,5 +1,6 @@
 ﻿using AquaBusinessTrackingWebUI.Extensions;
-using AquaBusinessTrackingWebUI.Models;
+using AquaBusinessTrackingWebUI.Models.ApiSettings;
+using AquaBusinessTrackingWebUI.Models.UIGenericModal;
 using AquaBusinessTrackingWebUI.Services;
 using DTOLayer.Dtos.ResponseComboBoxDtos;
 using DTOLayer.Dtos.RoleDtos;

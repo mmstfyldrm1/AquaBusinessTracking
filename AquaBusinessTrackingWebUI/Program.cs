@@ -1,5 +1,5 @@
 using AquaBusinessTrackingWebUI.Controllers;
-using AquaBusinessTrackingWebUI.Models;
+using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using AquaBusinessTrackingWebUI.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;

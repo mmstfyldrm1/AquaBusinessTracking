@@ -1,5 +1,4 @@
-﻿using DTOLayer.Dtos.AdminDashboardDtos;
-using EntityLayer.Concrete;
+﻿using EntityLayer.Concrete;
 
 namespace DataAccsessLayer.Abstract
 {
@@ -7,6 +6,6 @@ namespace DataAccsessLayer.Abstract
     {
         public Task<List<DB_MachineStop>> GetWithDetails();
 
-        public Task<List<StopChartDto>> GetStopChart();
+
     }
 }

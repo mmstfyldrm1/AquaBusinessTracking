@@ -89,7 +89,7 @@ namespace AquaBusinessTrackingWebApi.Controllers
         {
             _logger.LogInformation("Machine Stop Chart istendi.");
 
-            var result = await _machineStopService.GetStopChart();
+            var result = 1; //await _machineStopService.GetStopChart();
 
             return Ok(result);
         }

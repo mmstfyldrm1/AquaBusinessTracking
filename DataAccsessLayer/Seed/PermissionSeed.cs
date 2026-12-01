@@ -47,6 +47,9 @@ namespace DataAccsessLayer.Seed
             
                 // ================= YAŞ KISIM =================
                 ("YASKISIM", "MachineStop", "Yaş Kısım"),
+                ("YASKISIM", "MachineStopReason", "Duruş Nedenleri"),
+                ("YASKISIM", "MachineStopPoint", "Duruş Noktaları"),
+                ("YASKISIM", "MachineStopEquipment", "Duruş Ekipmanları"),
             
                 // ================= KURU KISIM =================
                 ("KURUKISIM", "BufferProduction", "Kuru Kısım"),
@@ -106,6 +109,7 @@ namespace DataAccsessLayer.Seed
                 ("AYARLAR", "Users", "Kullanıcı Listesi"),
                 ("AYARLAR", "Roles", "Rol Listesi"),
                 ("AYARLAR", "Shift", "Vardiya Listesi"),
+                ("AYARLAR", "EmailReportRecipient", "E-posta Rapor Alıcıları"),
 
 
                  // ================= AI =================

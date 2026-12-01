@@ -2,13 +2,12 @@
 using BusinessLayer.Abstract;
 using DataAccsessLayer.Abstract;
 using DataAccsessLayer.Concrete.UoW;
-using DTOLayer.Dtos.AdminDashboardDtos;
-using DTOLayer.Dtos.MachineStopDtos;
+using DTOLayer.Dtos.MachineDurationDTOs.MachineStopDTOs;
 using EntityLayer.Concrete;
 
 namespace BusinessLayer.Concrete
 {
-    public class MachineStopManager : GenericManager<DB_MachineStop, MachineStopDto, CreateMachineStopDto, UpdateMachineStopDto>, IMachineStopService
+    public class MachineStopManager : GenericManager<DB_MachineStop, MachineStopDTO, CreateMachineStopDTO, UpdateMachineStopDTO>, IMachineStopService
     {
         private readonly IMachineStopRepository _repo;
         public MachineStopManager(IUnitOfWork uow, IMapper mapper, IMachineStopRepository repo) : base(uow, mapper)
@@ -16,17 +15,13 @@ namespace BusinessLayer.Concrete
             _repo = repo;
         }
 
-        public async Task<List<MachineStopDto>> GetWithDetails()
+        public async Task<List<MachineStopDTO>> GetWithDetails()
         {
             var result = await _repo.GetWithDetails();
-            var dto = _mapper.Map<List<MachineStopDto>>(result);
+            var dto = _mapper.Map<List<MachineStopDTO>>(result);
             return (dto);
         }
 
-        public async Task<List<StopChartDto>> GetStopChart()
-        {
-            var result = await _repo.GetStopChart();
-            return (result);
-        }
+
     }
 }

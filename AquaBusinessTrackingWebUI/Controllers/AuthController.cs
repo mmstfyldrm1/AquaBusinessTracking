@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using DTOLayer.Dtos.AuthDtos;
 using DTOLayer.Dtos.DepartmentDto;
 using Microsoft.AspNetCore.Authentication;

@@ -1,6 +1,13 @@
 ﻿@using DTOLayer.Dtos.Integrations
 @model List<PlcReadingDto>
 
+@{
+    // Kimyasallar ("lt" birimli) bu ekranda gösterilmiyor
+    var machine = Model
+        .Where(r => !string.Equals(r.Unit?.Trim(), "lt", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+}
+
 <style>
     .plc-strip-card {
         border: 1px solid #e8e8e6;
@@ -76,14 +83,14 @@
         <div class="card-title">Kağıt Makinesi Anlık Değerler</div>
 
         <div class="card-body">
-            @if (!Model.Any())
+            @if (!machine.Any())
             {
                 <div class="text-muted small">Henüz PLC verisi yok.</div>
             }
             else
             {
                 <div class="plc-strip-grid">
-                    @foreach (var r in Model)
+                    @foreach (var r in machine)
                     {
                         <div class="plc-strip-card">
                             <div class="plc-strip-bar plc-strip-bar-ok"></div>
@@ -102,7 +109,7 @@
                 </div>
 
                 <div class="text-muted small mt-3">
-                    Son okuma: @Model.Max(x => x.ReadingTime).ToString("dd.MM.yyyy HH:mm")
+                    Son okuma: @machine.Max(x => x.ReadingTime).ToString("dd.MM.yyyy HH:mm")
                 </div>
             }
         </div>

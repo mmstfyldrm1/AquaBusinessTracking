@@ -1,0 +1,187 @@
+﻿@using AquaBusinessTrackingWebUI.Controllers
+@using AquaBusinessTrackingWebUI.Models.PapperMachineReading
+@model PapperMachineAnalysisViewModel
+
+@{
+    ViewData["Title"] = "Kağıt Makinesi Analizi";
+    Layout = "~/Views/_UserLayout/Index.cshtml";
+}
+
+<style>
+    .kpi-card {
+        border-radius: 12px;
+        transition: all .2s ease;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+        }
+
+    .kpi-value {
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    .kpi-label {
+        font-size: 13px;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .kpi-sub {
+        font-size: 12px;
+        color: #8a8f98;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 text-uppercase">Kağıt Makinesi Analiz Ekranı</h6>
+
+    <div class="d-flex align-items-center gap-3">
+        <small class="text-muted">
+            Son yenileme: <span id="lastRefresh">@DateTime.Now.ToString("HH:mm:ss")</span>
+        </small>
+        <a href="javascript:location.reload();" class="btn btn-light btn-sm border rounded-pill px-3">
+            <i class="bx bx-refresh me-1"></i> Yenile
+        </a>
+    </div>
+</div>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger d-flex align-items-center" role="alert">
+        <i class="bx bx-error-circle fs-4 me-2"></i>
+        <div>@Model.ErrorMessage</div>
+    </div>
+    return;
+}
+
+@* ---------- Veri güncelliği uyarısı ---------- *@
+@if (!Model.IsDataFresh)
+{
+    <div class="alert alert-warning" role="alert">
+        <div class="d-flex align-items-center mb-1">
+            <i class="bx bx-time-five fs-4 me-2"></i>
+            <strong>@Model.StaleReadings.Count adet okuma güncel değil (10 dakikadan eski).</strong>
+        </div>
+        <small>
+            PLC bağlantısını veya okuma servisini kontrol edin. Aşağıdaki değerler eski olabilir:
+            @string.Join(", ", Model.StaleReadings.Take(5).Select(x => x.DisplayName))@(Model.StaleReadings.Count > 5 ? " ..." : "")
+        </small>
+    </div>
+}
+else
+{
+    <div class="alert alert-success d-flex align-items-center py-2" role="alert">
+        <i class="bx bx-check-circle fs-4 me-2"></i>
+        <div>Tüm okumalar güncel.</div>
+    </div>
+}
+
+@* ---------- KPI kartları ---------- *@
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card kpi-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Bağlı Süre</div>
+                <div class="kpi-value text-primary">
+                    @(Model.ConnectedTime != null ? Model.ConnectedTime.Value.ToString("N2") : "-")
+                </div>
+                <div class="kpi-sub">@Model.ConnectedTime?.Unit</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card kpi-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Sarılan Tonaj</div>
+                <div class="kpi-value text-success">
+                    @(Model.WoundTonnage != null ? Model.WoundTonnage.Value.ToString("N2") : "-")
+                </div>
+                <div class="kpi-sub">@Model.WoundTonnage?.Unit</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card kpi-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Bağlı Süre Başına Tonaj</div>
+                <div class="kpi-value text-info">
+                    @(Model.TonnagePerConnectedUnit.HasValue? Model.TonnagePerConnectedUnit.Value.ToString("N3") : "-")
+                </div>
+                <div class="kpi-sub">Sarılan Tonaj / Bağlı Süre</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card kpi-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-label">Son Okuma</div>
+                <div class="kpi-value @(Model.IsDataFresh ? "text-dark" : "text-warning")" style="font-size:22px;">
+                    @(Model.LastReadingTime?.ToString("dd.MM.yyyy HH:mm:ss") ?? "-")
+                </div>
+                <div class="kpi-sub">Toplam @Model.TotalTagCount etiket</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ---------- Gruplara göre okuma tabloları ---------- *@
+@foreach (var group in Model.Groups)
+{
+    <div class="card mb-3">
+        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">@group.GroupName</h6>
+            <span class="badge bg-secondary">@group.TagCount</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered mb-0 analysis-table">
+                    <thead>
+                        <tr>
+                            <th>Parametre</th>
+                            <th class="text-end">Değer</th>
+                            <th>Birim</th>
+                            <th>Okuma Zamanı</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in group.Items)
+                        {
+                            var isStale = Model.StaleReadings.Any(s => s.DisplayName == item.DisplayName && s.ReadingTime == item.ReadingTime);
+                            <tr>
+                                <td>@item.DisplayName</td>
+                                <td class="text-end fw-semibold">@item.Value.ToString("N2")</td>
+                                <td>@item.Unit</td>
+                                <td>@item.ReadingTime.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                <td>
+                                    @if (isStale)
+                                    {
+                                        <span class="badge bg-warning text-dark">Eski</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Güncel</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    // 60 saniyede bir sayfayı otomatik yenile
+    setTimeout(function () { location.reload(); }, 60000);
+</script>

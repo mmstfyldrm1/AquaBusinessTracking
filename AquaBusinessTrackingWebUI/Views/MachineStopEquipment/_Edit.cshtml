@@ -1,0 +1,331 @@
+﻿@using AquaBusinessTrackingWebUI.Models.UIGenericModal
+@using DTOLayer.DTOs.MachineStopDTOs
+@using DTOLayer.Dtos.MachineDurationDTOs.MachineStopEquipmentDTOs
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@model ModalViewModel<MachineStopEquipmentDto>
+
+@{
+    var entity = Model.Entity;
+
+    // Yeni kayıtta varsayılan "Aktif", düzenlemede mevcut değer
+    var isActive = Model.IsEdit ? (entity?.IsActive ?? true) : true;
+
+    // Kayıt eden: düzenlemede kaydı oluşturan kişi, yeni kayıtta giriş yapan kullanıcı
+    var createdByName = Model.IsEdit && !string.IsNullOrWhiteSpace(entity?.CreatedByName)
+        ? entity.CreatedByName
+        : ViewBag.AppUserName as string;
+
+    var receiptDate = entity?.ReceiptDate ?? DateTime.Now;
+}
+
+<style>
+    #machineStopEquipmentModal .modal-dialog {
+        max-width: 650px;
+    }
+
+    #machineStopEquipmentModal .modal-content {
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, .15);
+    }
+
+    #machineStopEquipmentModal .modal-header {
+        padding: 18px 24px;
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    #machineStopEquipmentModal .modal-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #212529;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+        #machineStopEquipmentModal .modal-title::before {
+            content: "";
+            width: 4px;
+            height: 22px;
+            border-radius: 5px;
+            background: #198754;
+        }
+
+    #machineStopEquipmentModal .modal-body {
+        padding: 24px;
+        background: #fff;
+    }
+
+    #machineStopEquipmentModal .form-label {
+        margin-bottom: 7px;
+        font-size: .82rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    #machineStopEquipmentModal .form-control,
+    #machineStopEquipmentModal .form-select {
+        min-height: 40px;
+        border-color: #dee2e6;
+        border-radius: 7px;
+        font-size: .875rem;
+    }
+
+        #machineStopEquipmentModal .form-control:focus,
+        #machineStopEquipmentModal .form-select:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .12);
+        }
+
+        #machineStopEquipmentModal .form-control:disabled {
+            background: #f8f9fa;
+            color: #495057;
+        }
+
+    #machineStopEquipmentModal .input-group-text {
+        background: #f8f9fa;
+        border-color: #dee2e6;
+        color: #6c757d;
+    }
+
+    #machineStopEquipmentModal .modal-footer {
+        padding: 15px 24px;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+    }
+
+        #machineStopEquipmentModal .modal-footer .btn {
+            min-width: 105px;
+            border-radius: 7px;
+            font-size: .85rem;
+            font-weight: 500;
+        }
+
+    #machineStopEquipmentModal .btn-success {
+        box-shadow: 0 3px 8px rgba(25, 135, 84, .18);
+    }
+
+    @@media (max-width: 768px) {
+        #machineStopEquipmentModal .modal-body {
+            padding: 16px;
+        }
+
+        #machineStopEquipmentModal .modal-header,
+        #machineStopEquipmentModal .modal-footer {
+            padding: 15px 16px;
+        }
+    }
+</style>
+
+<div class="modal fade"
+     id="machineStopEquipmentModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <!-- HEADER -->
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    @Model.ModalTitle
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Kapat">
+                </button>
+
+            </div>
+
+            <form method="post"
+                  action="/MachineStopEquipment/Edit">
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        @if (Model.IsEdit)
+                        {
+                            <input type="hidden"
+                                   asp-for="Entity.RecId" />
+                        }
+
+                        <!-- EKİPMAN -->
+                        <div class="col-md-12">
+
+                            <label class="form-label" asp-for="Entity.EquipmentName">
+                                Ekipman Adı
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <ion-icon name="hardware-chip-outline"></ion-icon>
+                                </span>
+
+                                <input type="text"
+                                       asp-for="Entity.EquipmentName"
+                                       class="form-control"
+                                       placeholder="Örn: Hidrolik Pompa"
+                                       maxlength="100"
+                                       required />
+
+                            </div>
+
+                        </div>
+
+                        <!-- DURUM -->
+                        <div class="col-md-6">
+
+                            <label class="form-label" for="Entity_IsActive">
+                                Kayıt Durumu
+                            </label>
+
+                            <select id="Entity_IsActive"
+                                    name="Entity.IsActive"
+                                    class="form-select">
+
+                                <option value="true" selected="@(isActive)">Aktif</option>
+                                <option value="false" selected="@(!isActive)">Pasif</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- KAYIT TARİHİ -->
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Kayıt Tarihi
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <ion-icon name="calendar-outline"></ion-icon>
+                                </span>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="@receiptDate.ToString("dd.MM.yyyy HH:mm")"
+                                       disabled />
+
+                            </div>
+
+                        </div>
+
+                        <!-- KAYIT EDEN -->
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Kayıt Eden
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <ion-icon name="person-outline"></ion-icon>
+                                </span>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="@createdByName"
+                                       disabled />
+
+                            </div>
+
+                        </div>
+
+                        <!-- VARDİYA -->
+                        <div class="col-md-6">
+
+                            <label class="form-label" asp-for="Entity.ShiftId">
+                                Vardiya
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">
+                                    <ion-icon name="time-outline"></ion-icon>
+                                </span>
+
+                                <select asp-for="Entity.ShiftId"
+                                        asp-items="@(ViewBag.Shifts as List<SelectListItem> ?? new List<SelectListItem>())"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">Vardiya seçiniz</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- HIDDEN -->
+                        <input type="hidden"
+                               asp-for="Entity.DepartmentId" />
+
+                        <input type="hidden"
+                               asp-for="Entity.AppUserId" />
+
+                        <input type="hidden"
+                               asp-for="Entity.ReceiptDate"
+                               value="@receiptDate.ToString("yyyy-MM-ddTHH:mm:ss")" />
+
+                        @if (Model.IsEdit)
+                        {
+                            <input type="hidden"
+                                   asp-for="Entity.InsertDate"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm:ss}" />
+
+                            <input type="hidden"
+                                   asp-for="Entity.UpdateDate"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm:ss}" />
+
+                            <input type="hidden"
+                                   asp-for="Entity.DeleteDate"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm:ss}" />
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+
+                        İptal
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success px-4">
+
+                        <ion-icon name="save-outline"
+                                  class="me-1"></ion-icon>
+
+                        @(Model.IsEdit ? "Güncelle" : "Kaydet")
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

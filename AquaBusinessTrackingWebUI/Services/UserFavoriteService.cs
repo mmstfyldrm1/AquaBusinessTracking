@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using DTOLayer.Dtos.UserDashboardDtos;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;

@@ -10,6 +10,9 @@ namespace DataAccsessLayer.Abstract
         Task TUpdate(T entity);
         Task TDelete(T entity);
 
+        public IQueryable<T> Query();
+
+
         public Task<List<T>> TGetAll(Expression<Func<T, bool>> predicate);
 
 

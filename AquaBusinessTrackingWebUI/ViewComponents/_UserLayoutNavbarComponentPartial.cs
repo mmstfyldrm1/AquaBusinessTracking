@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using AquaBusinessTrackingWebUI.Services;
 using DTOLayer.Dtos.QueryDtos;
 using DTOLayer.Dtos.UserDtos;

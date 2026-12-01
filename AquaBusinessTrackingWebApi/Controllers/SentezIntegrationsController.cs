@@ -203,15 +203,14 @@ namespace AquaBusinessTrackingWebApi.Controllers
         }
 
 
-        [HttpGet("updateMachineRandoman/{workhours}")]
-        public async Task<IActionResult> UpdateMachineRandoman(double workhours)
+        [HttpGet("updateMachineRandoman/{workhours}/{quantity}")]
+        public async Task<IActionResult> UpdateMachineRandoman(double workhours, double quantity)
         {
             _logger.LogInformation(
-                "Makine Randoman çalışma saati güncelleniyor. ÇalışmaSaati={WorkHours}",
-                workhours);
+                "Makine Randoman çalışma saati ve miktarı güncelleniyor. ÇalışmaSaati={WorkHours}, Miktar={Quantity}",
+                workhours, quantity);
 
-
-            var result = await _service.InsertMachineRandoman(workhours);
+            var result = await _service.InsertMachineRandoman(workhours, quantity);
 
 
             _logger.LogInformation(

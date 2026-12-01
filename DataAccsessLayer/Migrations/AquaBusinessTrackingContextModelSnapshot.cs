@@ -2074,14 +2074,11 @@ namespace DataAccsessLayer.Migrations
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("DowntimeDuration")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<DateTime?>("EndTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Equipment")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("EntrySource")
+                        .HasColumnType("int");
 
                     b.Property<string>("Explanation")
                         .HasColumnType("nvarchar(max)");
@@ -2092,11 +2089,8 @@ namespace DataAccsessLayer.Migrations
                     b.Property<DateTime?>("InsertDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("PointofRupture")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ReasonDisconnection")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("MachineId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("ReceiptDate")
                         .HasColumnType("datetime2");
@@ -2104,8 +2098,17 @@ namespace DataAccsessLayer.Migrations
                     b.Property<int?>("ShiftId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("StartTime")
+                    b.Property<DateTime>("StartTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("StopEquipmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StopPointId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StopReasonId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
@@ -2121,7 +2124,194 @@ namespace DataAccsessLayer.Migrations
 
                     b.HasIndex("ShiftId");
 
+                    b.HasIndex("StopEquipmentId");
+
+                    b.HasIndex("StopPointId");
+
+                    b.HasIndex("StopReasonId");
+
                     b.ToTable("Db_MachineStop");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopEquipment", b =>
+                {
+                    b.Property<int>("RecId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RecId"));
+
+                    b.Property<int?>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeleteDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EquipmentName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<short?>("InUse")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime?>("InsertDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("ReceiptDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ShiftId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("RecId");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("Db_MachineStopEquipment");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopPoint", b =>
+                {
+                    b.Property<int>("RecId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RecId"));
+
+                    b.Property<int?>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeleteDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<short?>("InUse")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime?>("InsertDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("PointName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ReceiptDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ShiftId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("RecId");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("Db_MachineStopPoint");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopReason", b =>
+                {
+                    b.Property<int>("RecId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RecId"));
+
+                    b.Property<int?>("AppUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeleteDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<short?>("InUse")
+                        .HasColumnType("smallint");
+
+                    b.Property<DateTime?>("InsertDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("ReasonCategory")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ReasonName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("ReceiptDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ShiftId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("RecId");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("Db_MachineStopReason");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.DB_MassWasteBalance", b =>
@@ -3812,131 +4002,6 @@ namespace DataAccsessLayer.Migrations
                     b.ToTable("Db_SteamConsumption");
                 });
 
-            modelBuilder.Entity("EntityLayer.Concrete.DB_TestDetail", b =>
-                {
-                    b.Property<int>("RecId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RecId"));
-
-                    b.Property<int?>("ActualDifferentialSpeed")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ActualTorque")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("BowlSpeed")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("BowlTorque")
-                        .HasColumnType("int");
-
-                    b.Property<decimal?>("CakeDryMatterPercent")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CentrateTSS")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CentrateWeirLevel")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DeletedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EnergyConsumption")
-                        .HasColumnType("int");
-
-                    b.Property<decimal?>("EnergyConsumptionPerFeed")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<short?>("InUse")
-                        .HasColumnType("smallint");
-
-                    b.Property<decimal?>("InletDryMatterPercent")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal?>("InletFlowRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal?>("PolyelectrolyteConcentration")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal?>("PolyelectrolyteConsumption")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal?>("PolyelectrolyteFlowRate")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("TestHeaderId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UpdatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("Vibration")
-                        .HasColumnType("int");
-
-                    b.HasKey("RecId");
-
-                    b.HasIndex("TestHeaderId");
-
-                    b.ToTable("Db_TestDetail");
-                });
-
-            modelBuilder.Entity("EntityLayer.Concrete.DB_TestHeader", b =>
-                {
-                    b.Property<int>("RecId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RecId"));
-
-                    b.Property<int?>("AppUserId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DeleteDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("DeletedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<short?>("InUse")
-                        .HasColumnType("smallint");
-
-                    b.Property<DateTime?>("InsertDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("ReceiptDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ShiftId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TestDepartmentName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("UpdateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("UpdatedBy")
-                        .HasColumnType("int");
-
-                    b.HasKey("RecId");
-
-                    b.HasIndex("AppUserId");
-
-                    b.HasIndex("DepartmentId");
-
-                    b.HasIndex("ShiftId");
-
-                    b.ToTable("Db_TestHeader");
-                });
-
             modelBuilder.Entity("EntityLayer.Concrete.DB_VechileFuelLogs", b =>
                 {
                     b.Property<int>("RecId")
@@ -5343,6 +5408,102 @@ namespace DataAccsessLayer.Migrations
                         .HasForeignKey("ShiftId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("EntityLayer.Concrete.DB_MachineStopEquipment", "StopEquipment")
+                        .WithMany("MachineStops")
+                        .HasForeignKey("StopEquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.DB_MachineStopPoint", "StopPoint")
+                        .WithMany("MachineStops")
+                        .HasForeignKey("StopPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EntityLayer.Concrete.DB_MachineStopReason", "StopReason")
+                        .WithMany("MachineStops")
+                        .HasForeignKey("StopReasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Shift");
+
+                    b.Navigation("StopEquipment");
+
+                    b.Navigation("StopPoint");
+
+                    b.Navigation("StopReason");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopEquipment", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.DB_AppUser", "AppUser")
+                        .WithMany("MachineStopEquipment")
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.DB_Department", "Department")
+                        .WithMany("MachineStopEquipment")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.DB_Shift", "Shift")
+                        .WithMany("MachineStopEquipment")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopPoint", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.DB_AppUser", "AppUser")
+                        .WithMany("MachineStopPoint")
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.DB_Department", "Department")
+                        .WithMany("MachineStopPoint")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.DB_Shift", "Shift")
+                        .WithMany("MachineStopPoint")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopReason", b =>
+                {
+                    b.HasOne("EntityLayer.Concrete.DB_AppUser", "AppUser")
+                        .WithMany("MachineStopReason")
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.DB_Department", "Department")
+                        .WithMany("MachineStopReason")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EntityLayer.Concrete.DB_Shift", "Shift")
+                        .WithMany("MachineStopReason")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("AppUser");
 
                     b.Navigation("Department");
@@ -5820,41 +5981,6 @@ namespace DataAccsessLayer.Migrations
                     b.Navigation("Shift");
                 });
 
-            modelBuilder.Entity("EntityLayer.Concrete.DB_TestDetail", b =>
-                {
-                    b.HasOne("EntityLayer.Concrete.DB_TestHeader", "TestHeader")
-                        .WithMany("TestDetails")
-                        .HasForeignKey("TestHeaderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("TestHeader");
-                });
-
-            modelBuilder.Entity("EntityLayer.Concrete.DB_TestHeader", b =>
-                {
-                    b.HasOne("EntityLayer.Concrete.DB_AppUser", "AppUser")
-                        .WithMany("TestHeader")
-                        .HasForeignKey("AppUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("EntityLayer.Concrete.DB_Department", "Department")
-                        .WithMany("TestHeaders")
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("EntityLayer.Concrete.DB_Shift", "Shift")
-                        .WithMany("TestHeaders")
-                        .HasForeignKey("ShiftId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("AppUser");
-
-                    b.Navigation("Department");
-
-                    b.Navigation("Shift");
-                });
-
             modelBuilder.Entity("EntityLayer.Concrete.DB_VechileFuelLogs", b =>
                 {
                     b.HasOne("EntityLayer.Concrete.DB_AppUser", "AppUser")
@@ -6127,6 +6253,12 @@ namespace DataAccsessLayer.Migrations
 
                     b.Navigation("MachineStop");
 
+                    b.Navigation("MachineStopEquipment");
+
+                    b.Navigation("MachineStopPoint");
+
+                    b.Navigation("MachineStopReason");
+
                     b.Navigation("MassWasteBalance");
 
                     b.Navigation("MassWasteSupplier");
@@ -6152,8 +6284,6 @@ namespace DataAccsessLayer.Migrations
                     b.Navigation("StarchAnalysisHeadings");
 
                     b.Navigation("SteamConsumptions");
-
-                    b.Navigation("TestHeader");
 
                     b.Navigation("VechileFuelLogs");
 
@@ -6228,6 +6358,12 @@ namespace DataAccsessLayer.Migrations
 
                     b.Navigation("MachineStop");
 
+                    b.Navigation("MachineStopEquipment");
+
+                    b.Navigation("MachineStopPoint");
+
+                    b.Navigation("MachineStopReason");
+
                     b.Navigation("MassWasteBalance");
 
                     b.Navigation("MassWasteSupplier");
@@ -6254,8 +6390,6 @@ namespace DataAccsessLayer.Migrations
 
                     b.Navigation("SteamConsumptions");
 
-                    b.Navigation("TestHeaders");
-
                     b.Navigation("VechileFuelLogs");
 
                     b.Navigation("WastePaperControls");
@@ -6279,6 +6413,21 @@ namespace DataAccsessLayer.Migrations
             modelBuilder.Entity("EntityLayer.Concrete.DB_KazanEnergyConsumption", b =>
                 {
                     b.Navigation("BoilerOperationandChemicalConsumption");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopEquipment", b =>
+                {
+                    b.Navigation("MachineStops");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopPoint", b =>
+                {
+                    b.Navigation("MachineStops");
+                });
+
+            modelBuilder.Entity("EntityLayer.Concrete.DB_MachineStopReason", b =>
+                {
+                    b.Navigation("MachineStops");
                 });
 
             modelBuilder.Entity("EntityLayer.Concrete.DB_Permission", b =>
@@ -6349,6 +6498,12 @@ namespace DataAccsessLayer.Migrations
 
                     b.Navigation("MachineStop");
 
+                    b.Navigation("MachineStopEquipment");
+
+                    b.Navigation("MachineStopPoint");
+
+                    b.Navigation("MachineStopReason");
+
                     b.Navigation("MassWasteBalance");
 
                     b.Navigation("MassWasteSupplier");
@@ -6375,8 +6530,6 @@ namespace DataAccsessLayer.Migrations
 
                     b.Navigation("SteamConsumptions");
 
-                    b.Navigation("TestHeaders");
-
                     b.Navigation("VechileFuelLogs");
 
                     b.Navigation("WastePaperControls");
@@ -6400,11 +6553,6 @@ namespace DataAccsessLayer.Migrations
             modelBuilder.Entity("EntityLayer.Concrete.DB_StarchAnalysisHeading", b =>
                 {
                     b.Navigation("StarchAnalysisHeadingDetails");
-                });
-
-            modelBuilder.Entity("EntityLayer.Concrete.DB_TestHeader", b =>
-                {
-                    b.Navigation("TestDetails");
                 });
 #pragma warning restore 612, 618
         }

@@ -10,7 +10,6 @@ public class MachineRandomanJob : BackgroundService
     private static readonly TimeSpan RetryWindow = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromMinutes(1);
 
-
     private DateTime? _lastSuccessSlot = null;
 
     public MachineRandomanJob(IServiceScopeFactory scopeFactory, ILogger<MachineRandomanJob> logger)
@@ -42,10 +41,7 @@ public class MachineRandomanJob : BackgroundService
 
             var delay = targetRun > now ? targetRun - now : TimeSpan.Zero;
 
-            _logger.LogInformation(
-                "MachineRandomanJob hedef çalışma zamanı: {TargetRun}, bekleme: {Delay}",
-                targetRun.ToString("dd.MM.yyyy HH:mm:ss"), delay);
-
+            _logger.LogInformation("MachineRandomanJob hedef çalışma zamanı: {TargetRun}, bekleme: {Delay}", targetRun.ToString("dd.MM.yyyy HH:mm:ss"), delay);
             try
             {
                 if (delay > TimeSpan.Zero)
@@ -76,8 +72,8 @@ public class MachineRandomanJob : BackgroundService
 
                 var resultWorkHours = await plcService.GetLastReadingsAsync(6, 3);
                 var dto = resultWorkHours?.FirstOrDefault(x => x.DisplayName == "Bağlı Süre");
-
-                if (dto == null)
+                var dtoQuantity = resultWorkHours?.FirstOrDefault(x => x.DisplayName == "Sarılan Tonaj");
+                if (dto == null || dtoQuantity == null)
                 {
                     _logger.LogWarning(
                         "MachineRandomanJob: 'Bağlı Süre' değeri boş geldi, {Deadline} saatine kadar tekrar denenecek. Şu an: {Now}",
@@ -87,11 +83,11 @@ public class MachineRandomanJob : BackgroundService
                     continue;
                 }
 
-                var result = await sentezService.InsertMachineRandoman(dto.Value);
+                var result = await sentezService.InsertMachineRandoman(dto.Value, dtoQuantity.Value);
                 if (result.IsOk)
                 {
-                    _logger.LogInformation("MachineRandomanJob çalıştı: {Now}, değer: {Value}",
-                        DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss"), dto.Value);
+                    _logger.LogInformation("MachineRandomanJob çalıştı: {Now}, değer: {Value}, miktar: {Quantity}",
+                        DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss"), dto.Value, dtoQuantity.Value);
                     return true;
                 }
                 else

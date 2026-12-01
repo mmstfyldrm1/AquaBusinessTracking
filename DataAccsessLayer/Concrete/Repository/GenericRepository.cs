@@ -108,5 +108,7 @@ namespace DataAccsessLayer.Concrete.Repository
                 .Where(predicate)
                 .ToListAsync();
         }
+
+        public IQueryable<T> Query() => _context.Set<T>().AsNoTracking();
     }
 }

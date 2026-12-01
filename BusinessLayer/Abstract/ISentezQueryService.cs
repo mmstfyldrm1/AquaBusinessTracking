@@ -9,7 +9,7 @@ namespace BusinessLayer.Abstract
         Task<SentezIntegrationsResponsoDto<SentezProductionDto>?> GetPreviousDayStockAsync();
         Task<SentezIntegrationsResponsoDto<SentezProductionDto>?> GetStockAsync();
 
-        Task<SentezUpdateResponseDto?> InsertMachineRandoman(double workhours);
+        Task<SentezUpdateResponseDto?> InsertMachineRandoman(double workhours, double quantity);
 
         Task<SentezIntegrationsResponsoDto<SentezSalesResponseDto>?> GetPreviousDaySalesAsync();
         Task<SentezIntegrationsResponsoDto<SentezSalesResponseDto>?> GetSalesAsync();

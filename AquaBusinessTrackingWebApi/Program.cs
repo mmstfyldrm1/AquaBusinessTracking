@@ -270,11 +270,21 @@ using (var scope = app.Services.CreateScope())
          TimeZone = TimeZoneInfo.FindSystemTimeZoneById(
              "Turkey Standard Time")
      });
+
+    RecurringJob.AddOrUpdate<IReportEmailJob>(
+    "daily-sales-scale-report",
+    job => job.SendDailySalesScaleReportAsync(),
+    "30 9 * * *",
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+            "Turkey Standard Time")
+    });
 }
 
 
 
-app.UseCors("AllowAll");
+
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
@@ -298,6 +308,16 @@ app.MapHub<NotificationHub>("/notificationHub");
 app.UseAuthentication();
 app.UseCors("AllowAll");
 app.UseAuthorization();
+var hangfireAllowedIps = builder.Configuration
+    .GetSection("Hangfire:AllowedIps")
+    .Get<string[]>() ?? Array.Empty<string>();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = new[] { new HangfireAdminFilter(hangfireAllowedIps) },
+    DashboardTitle = "Aqua MES Jobs"
+});
+
 app.MapControllers();
 
 app.Run();

@@ -108,7 +108,7 @@ namespace EntityLayer.Concrete
 
 
         [JsonIgnore]
-        public ICollection<DB_TestHeader> TestHeaders { get; set; }
+        public ICollection<DB_MachineStopPoint> MachineStopPoint { get; set; }
 
 
         [JsonIgnore]
@@ -159,6 +159,13 @@ namespace EntityLayer.Concrete
 
         [JsonIgnore]
         public ICollection<DB_ShipmentOrderPlan> ShipmentOrderPlan { get; set; }
+
+        [JsonIgnore]
+        public ICollection<DB_MachineStopReason> MachineStopReason { get; set; }
+
+
+        [JsonIgnore]
+        public ICollection<DB_MachineStopEquipment> MachineStopEquipment { get; set; }
 
         public Int16? InUse { get; set; }
 

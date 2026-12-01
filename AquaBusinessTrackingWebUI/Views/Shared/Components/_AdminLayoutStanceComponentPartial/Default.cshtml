@@ -1,45 +1,463 @@
-﻿@using DTOLayer.Dtos.MachineStopDtos
-@model List<MachineStopDto>
+﻿@using AquaBusinessTrackingWebUI.Models.MachineStop
+@using DTOLayer.Dtos.MachineDurationDTOs.MachineStopDTOs
+@model MachineStopDashboardViewModel
+
+@functions {
+    // Dakikayı "2 sa 15 dk" biçimine çevirir
+    string FormatMinutes(int minutes)
+    {
+        if (minutes <= 0) return "0 dk";
+        var h = minutes / 60;
+        var m = minutes % 60;
+        return h > 0 ? (m > 0 ? $"{h} sa {m} dk" : $"{h} sa") : $"{m} dk";
+    }
+
+    // Devam eden duruşta şu ana kadar geçen süre
+    int LiveMinutes(MachineStopDTO x) =>
+        x.EndTime.HasValue
+            ? x.DowntimeDuration
+            : Math.Max(0, (int)(DateTime.Now - x.StartTime).TotalMinutes);
+
+    string Pct(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<style>
+    @@media (max-width: 900px) {
+        #durus .kpi-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        #durus .kpi-row {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    @@media (max-width: 400px) {
+        #durus .hide-xs {
+            display: none;
+        }
+
+        #durus .table thead th,
+        #durus .table tbody td {
+            padding: .5rem .75rem;
+        }
+    }
+
+    #durus .card-title i {
+        margin-right: 8px;
+    }
+
+    #durus .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    #durus .kpi-card {
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+    #durus .kpi-lbl {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 4px;
+    }
+
+    #durus .kpi-val {
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 1.1;
+    }
+
+    #durus .kpi-unit {
+        font-size: 12px;
+        color: #aaa;
+        margin-top: 2px;
+    }
+
+    #durus .e-card {
+        border: 0.5px solid #e8e8e6;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 1rem;
+    }
+
+    #durus .pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 2px 7px;
+        border-radius: 99px;
+        white-space: nowrap;
+    }
+
+    #durus .pill-blue {
+        background: #E6F1FB;
+        color: #185FA5;
+    }
+
+    #durus .pill-green {
+        background: #EAF3DE;
+        color: #3B6D11;
+    }
+
+    #durus .pill-red {
+        background: #FCEBEB;
+        color: #A32D2D;
+    }
+
+    /* Pay sütunu: yüzde + ince çubuk */
+    #durus .share {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 110px;
+    }
+
+    #durus .share-bar {
+        flex: 1;
+        height: 6px;
+        background: #f1f1ef;
+        border-radius: 99px;
+        overflow: hidden;
+    }
+
+        #durus .share-bar > span {
+            display: block;
+            height: 100%;
+            border-radius: 99px;
+        }
+
+    #durus .share-txt {
+        font-size: 11px;
+        color: #888;
+        width: 40px;
+        text-align: right;
+    }
+
+    #durus .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 1rem .75rem;
+    }
+
+        #durus .filter-row .form-control,
+        #durus .filter-row .form-select {
+            max-width: 220px;
+            font-size: 13px;
+        }
+
+    #durus .muted {
+        font-size: 11px;
+        color: #aaa;
+    }
+
+    #durus .explain {
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #durus tr.row-ongoing td {
+        background: #FDF6F6;
+    }
+</style>
+
+@{
+    var ongoingStops = Model.Stops
+        .Where(x => !x.EndTime.HasValue)
+        .OrderBy(x => x.StartTime)
+        .ToList();
+
+    var groups = new[]
+    {
+        (Title: "Kategoriye Göre Kayıp", Icon: "ti ti-category", Col: "Kategori", Items: Model.ByCategory, Color: "#378ADD"),
+        (Title: "En Çok Kayıp Yaratan Nedenler", Icon: "ti ti-alert-triangle", Col: "Neden", Items: Model.TopReasons, Color: "#E24B4A"),
+        (Title: "Lokasyona Göre Kayıp", Icon: "ti ti-map-pin", Col: "Lokasyon", Items: Model.ByLocation, Color: "#EF9F27")
+    };
+}
 
 <div class="page-section" id="durus">
-    <div class="section-header">
-        <div>
-            <div class="section-title">Duruş Analizi</div>
-            <div class="section-sub">Kayıplar</div>
+
+    @* ---------- KPI ---------- *@
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-lbl">Toplam Duruş</div>
+            <div class="kpi-val">@Model.TotalStopCount</div>
+            <div class="kpi-unit">kayıt</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-lbl">Devam Eden Duruş</div>
+            <div class="kpi-val" style="@(Model.OngoingStopCount > 0 ? "color:#E24B4A" : "")">@Model.OngoingStopCount</div>
+            <div class="kpi-unit">aktif</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-lbl">Toplam Kayıp</div>
+            <div class="kpi-val">@FormatMinutes(Model.TotalDowntimeMinutes)</div>
+            <div class="kpi-unit">@Model.TotalDowntimeMinutes.ToString("N0") dk</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-lbl">Ortalama Duruş</div>
+            <div class="kpi-val">@Model.AverageDowntimeMinutes.ToString("N1")</div>
+            <div class="kpi-unit">dk / duruş</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-lbl">En Uzun Duruş</div>
+            <div class="kpi-val">@FormatMinutes(Model.LongestDowntimeMinutes)</div>
+            <div class="kpi-unit">tek kayıt</div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-title">Duruş Detay</div>
-        <table>
-            <tr>
-                <th>
-                   Lokasyon
-                </th>
-                <th>
-                   Duruş Nedeni
-                </th>
+    @* ---------- DEVAM EDEN DURUŞLAR (sadece varsa) ---------- *@
+    @if (ongoingStops.Any())
+    {
+        <div class="e-card">
+            <div class="card-title p-3 text-danger">
+                <i class="ti ti-player-pause"></i> Şu An Duran Noktalar (@ongoingStops.Count)
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Lokasyon</th>
+                            <th class="hide-xs">Ekipman</th>
+                            <th>Neden</th>
+                            <th>Başlangıç</th>
+                            <th>Geçen Süre</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in ongoingStops)
+                        {
+                            <tr class="row-ongoing">
+                                <td>@(item.StopPointName ?? "-")</td>
+                                <td class="hide-xs">@(item.StopEquipmentName ?? "-")</td>
+                                <td>@(item.StopReasonName ?? "-")</td>
+                                <td>@item.StartTime.ToString("dd.MM HH:mm")</td>
+                                <td class="text-danger fw-bold">@FormatMinutes(LiveMinutes(item))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
 
-                <th>
-                   Ekipman
-                </th>
-
-                <th>
-                   Süre (dk)
-                </th>
-            </tr>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.PointofRupture</td>
-                    <td>@item.ReasonDisconnection</td>
-                    <td>@item.Equipment</td>
-                    <td>@item.DowntimeDuration</td>
-                </tr>
-               
-            }
-            
-            
-        </table>
+    @* ---------- DAĞILIM TABLOLARI ---------- *@
+    <div class="row">
+        @foreach (var g in groups)
+        {
+            <div class="col-xl-4 col-lg-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-title p-3">
+                        <i class="@g.Icon"></i> @g.Title
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>@g.Col</th>
+                                    <th>Adet</th>
+                                    <th>Süre</th>
+                                    <th class="hide-xs">Pay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (g.Items.Any())
+                                {
+                                    foreach (var item in g.Items)
+                                    {
+                                        <tr>
+                                            <td>@item.Name</td>
+                                            <td>@item.Count</td>
+                                            <td class="text-danger">@FormatMinutes(item.TotalMinutes)</td>
+                                            <td class="hide-xs">
+                                                <div class="share">
+                                                    <div class="share-bar">
+                                                        <span style="width:@(Pct(item.Percentage))%;background:@g.Color"></span>
+                                                    </div>
+                                                    <span class="share-txt">%@item.Percentage.ToString("N1")</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="4" class="text-center text-muted">Veri yok</td></tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr class="fw-bold">
+                                    <td>Toplam</td>
+                                    <td>@g.Items.Sum(x => x.Count)</td>
+                                    <td class="text-danger">@FormatMinutes(g.Items.Sum(x => x.TotalMinutes))</td>
+                                    <td class="hide-xs"><span class="share-txt">%@g.Items.Sum(x => x.Percentage).ToString("N1")</span></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
+
+    @* ---------- DETAY TABLOSU ---------- *@
+    <div class="card mb-3">
+        <div class="card-title p-3">
+            <i class="ti ti-list-details"></i> Duruş Detayları
+        </div>
+
+        <div class="filter-row">
+            <input type="text" id="durusSearch" class="form-control form-control-sm" placeholder="Ara (lokasyon, neden, ekipman...)" />
+            <select id="durusCategory" class="form-select form-select-sm">
+                <option value="">Tüm kategoriler</option>
+                @foreach (var c in Model.ByCategory)
+                {
+                    <option value="@c.Name">@c.Name</option>
+                }
+            </select>
+            <select id="durusStatus" class="form-select form-select-sm">
+                <option value="">Tüm durumlar</option>
+                <option value="ongoing">Devam eden</option>
+                <option value="done">Tamamlanan</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="durusTable">
+                <thead>
+                    <tr>
+                        <th>Durum</th>
+                        <th>Lokasyon</th>
+                        <th class="hide-xs">Ekipman</th>
+                        <th>Neden</th>
+                        <th class="hide-xs">Kategori</th>
+                        <th>Başlangıç</th>
+                        <th class="hide-xs">Bitiş</th>
+                        <th>Süre</th>
+                        <th class="hide-xs">Vardiya</th>
+                        <th class="hide-xs">Kaydeden</th>
+                        <th class="hide-xs">Açıklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Stops)
+                    {
+                        var ongoing = !item.EndTime.HasValue;
+                        var minutes = LiveMinutes(item);
+                        var durClass = minutes >= 60 ? "text-danger fw-bold" : minutes >= 20 ? "text-warning fw-bold" : "";
+                        var category = string.IsNullOrWhiteSpace(item.ReasonCategory) ? "Tanımsız" : item.ReasonCategory;
+
+                        <tr class="@(ongoing ? "row-ongoing" : "")"
+                            data-status="@(ongoing ? "ongoing" : "done")"
+                            data-category="@category"
+                            data-minutes="@minutes">
+                            <td>
+                                @if (ongoing)
+                                {
+                                    <span class="pill pill-red">● Devam ediyor</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill-green">Tamamlandı</span>
+                                }
+                            </td>
+                            <td>@(item.StopPointName ?? "-")</td>
+                            <td class="hide-xs">@(item.StopEquipmentName ?? "-")</td>
+                            <td>@(item.StopReasonName ?? "-")</td>
+                            <td class="hide-xs"><span class="pill pill-blue">@category</span></td>
+                            <td>
+                                @item.StartTime.ToString("dd.MM")
+                                <div class="muted">@item.StartTime.ToString("HH:mm")</div>
+                            </td>
+                            <td class="hide-xs">
+                                @if (item.EndTime.HasValue)
+                                {
+                                    @item.EndTime.Value.ToString("dd.MM")
+                                    <div class="muted">@item.EndTime.Value.ToString("HH:mm")</div>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </td>
+                            <td class="@durClass">
+                                @FormatMinutes(minutes)
+                                @if (ongoing)
+                                {
+                                    <div class="muted">şu ana kadar</div>
+                                }
+                            </td>
+                            <td class="hide-xs">@(string.IsNullOrWhiteSpace(item.ShiftName) ? "-" : item.ShiftName)</td>
+                            <td class="hide-xs">@(string.IsNullOrWhiteSpace(item.CreatedByName) ? "-" : item.CreatedByName)</td>
+                            <td class="hide-xs">
+                                <div class="explain" title="@item.Explanation">
+                                    @(string.IsNullOrWhiteSpace(item.Explanation) ? "-" : item.Explanation)
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    <tr id="durusEmptyRow" style="@(Model.Stops.Any() ? "display:none" : "")">
+                        <td colspan="11" class="text-center text-muted">Duruş kaydı bulunamadı.</td>
+                    </tr>
+                </tbody>
+                <tfoot class="table-light">
+                    <tr class="fw-bold">
+                        <td colspan="7">Toplam (<span id="durusVisibleCount">@Model.Stops.Count</span> kayıt)</td>
+                        <td class="text-danger" id="durusVisibleTotal">@FormatMinutes(Model.Stops.Sum(LiveMinutes))</td>
+                        <td colspan="3" class="hide-xs"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const search = document.getElementById('durusSearch');
+        const category = document.getElementById('durusCategory');
+        const status = document.getElementById('durusStatus');
+        const rows = document.querySelectorAll('#durusTable tbody tr[data-status]');
+        const emptyRow = document.getElementById('durusEmptyRow');
+        const visibleCount = document.getElementById('durusVisibleCount');
+        const visibleTotal = document.getElementById('durusVisibleTotal');
+
+        function fmt(min) {
+            if (min <= 0) return '0 dk';
+            const h = Math.floor(min / 60), m = min % 60;
+            return h > 0 ? (m > 0 ? `${h} sa ${m} dk` : `${h} sa`) : `${m} dk`;
+        }
+
+        function applyFilter() {
+            const q = search.value.trim().toLocaleLowerCase('tr-TR');
+            const c = category.value;
+            const s = status.value;
+            let visible = 0, total = 0;
+
+            rows.forEach(r => {
+                const ok =
+                    (!q || r.innerText.toLocaleLowerCase('tr-TR').includes(q)) &&
+                    (!c || r.dataset.category === c) &&
+                    (!s || r.dataset.status === s);
+                r.style.display = ok ? '' : 'none';
+                if (ok) { visible++; total += parseInt(r.dataset.minutes || '0', 10); }
+            });
+
+            emptyRow.style.display = visible === 0 ? '' : 'none';
+            visibleCount.textContent = visible;
+            visibleTotal.textContent = fmt(total);
+        }
+
+        [search, category, status].forEach(el => el && el.addEventListener('input', applyFilter));
+    });
+</script>

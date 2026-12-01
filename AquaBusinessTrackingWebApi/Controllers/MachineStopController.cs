@@ -1,5 +1,5 @@
 ﻿using BusinessLayer.Abstract;
-using DTOLayer.Dtos.MachineStopDtos;
+using DTOLayer.Dtos.MachineDurationDTOs.MachineStopDTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,9 +13,7 @@ namespace AquaBusinessTrackingWebApi.Controllers
         private readonly IMachineStopService _service;
         private readonly ILogger<MachineStopController> _logger;
 
-        public MachineStopController(
-            IMachineStopService service,
-            ILogger<MachineStopController> logger)
+        public MachineStopController(IMachineStopService service, ILogger<MachineStopController> logger)
         {
             _service = service;
             _logger = logger;
@@ -75,7 +73,7 @@ namespace AquaBusinessTrackingWebApi.Controllers
         }
 
         [HttpPost("add")]
-        public async Task<IActionResult> Add([FromBody] CreateMachineStopDto dto)
+        public async Task<IActionResult> Add([FromBody] CreateMachineStopDTO dto)
         {
             _logger.LogInformation(
                 "Yeni Makine Duruş kaydı ekleniyor. User={User}",
@@ -92,7 +90,7 @@ namespace AquaBusinessTrackingWebApi.Controllers
         }
 
         [HttpPut("update/{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] UpdateMachineStopDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateMachineStopDTO dto)
         {
             _logger.LogInformation(
                 "Makine Duruş kaydı güncelleniyor. Id={Id}",

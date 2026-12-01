@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 

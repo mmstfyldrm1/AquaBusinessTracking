@@ -1,4 +1,6 @@
-﻿using DTOLayer.DTOs.Reports;
+﻿using DTOLayer.Dtos.Report.PapperMachineDtos;
+using DTOLayer.Dtos.Report.PapperMachineDtos.MachineDtos;
+using DTOLayer.Dtos.SalesScale;
 
 namespace BusinessLayer.Reports.@abstract
 {
@@ -7,5 +9,9 @@ namespace BusinessLayer.Reports.@abstract
         byte[] GenerateTestPdf();
 
         byte[] GenerateMachineDailyReportPdf(MachineDailyReportDto report);
+
+        byte[] GenerateSalesScaleReportPdf(SalesScaleDailyReportDto report);
+
+        public byte[] GenerateMachinePeriodReportPdf(MachinePeriodReportDto report);
     }
 }

@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.UIGenericModal;
 
 namespace AquaBusinessTrackingWebUI.Services
 {

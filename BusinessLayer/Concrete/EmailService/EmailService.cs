@@ -1,4 +1,5 @@
-﻿using BusinessLayer.Abstract.MailService.@abstract;
+﻿
+using BusinessLayer.Abstract.MailService.@abstract;
 using BusinessLayer.Abstract.MailService.settings;
 using DTOLayer.Dtos.Email;
 using MailKit;
@@ -15,13 +16,16 @@ namespace BusinessLayer.Email
         private readonly EmailSettings _settings;
         private readonly ILogger<EmailService> _logger;
 
-        public EmailService(IOptions<EmailSettings> settings, ILogger<EmailService> logger)
+        public EmailService(
+            IOptions<EmailSettings> settings,
+            ILogger<EmailService> logger)
         {
             _settings = settings.Value;
             _logger = logger;
         }
 
-        public async Task<EmailSendResultDto> SendEmailAsync(EmailRequestDto request)
+        public async Task<EmailSendResultDto> SendEmailAsync(
+            EmailRequestDto request)
         {
             try
             {
@@ -29,23 +33,28 @@ namespace BusinessLayer.Email
                     throw new ArgumentNullException(nameof(request));
 
                 if (request.To == null || !request.To.Any())
-                    throw new ArgumentException("En az bir alıcı belirtilmelidir.");
+                    throw new ArgumentException(
+                        "En az bir alıcı belirtilmelidir.");
 
                 if (string.IsNullOrWhiteSpace(request.Subject))
-                    throw new ArgumentException("Mail konusu boş olamaz.");
+                    throw new ArgumentException(
+                        "Mail konusu boş olamaz.");
+
+                if (string.IsNullOrWhiteSpace(_settings.Host))
+                    throw new InvalidOperationException(
+                        "SMTP sunucu adresi tanımlanmamış.");
 
                 var message = new MimeMessage();
 
-                message.From.Add(new MailboxAddress(_settings.SenderName, _settings.SenderEmail));
+                message.From.Add(new MailboxAddress(
+                    _settings.SenderName,
+                    _settings.SenderEmail));
+
                 foreach (var address in request.To)
-                {
                     message.To.Add(MailboxAddress.Parse(address));
-                }
 
                 foreach (var address in request.Cc ?? new List<string>())
-                {
                     message.Cc.Add(MailboxAddress.Parse(address));
-                }
 
                 message.Subject = request.Subject;
 
@@ -54,8 +63,8 @@ namespace BusinessLayer.Email
                     HtmlBody = request.HtmlBody
                 };
 
-                // Dosya ekleri
-                foreach (var attachment in request.Attachments ?? new List<EmailAttachmentDto>())
+                foreach (var attachment in request.Attachments
+                             ?? new List<EmailAttachmentDto>())
                 {
                     if (attachment.Content == null ||
                         attachment.Content.Length == 0)
@@ -76,6 +85,12 @@ namespace BusinessLayer.Email
                     : _settings.UseStartTls
                         ? SecureSocketOptions.StartTls
                         : SecureSocketOptions.None;
+
+                _logger.LogInformation(
+                    "SMTP bağlantısı başlatılıyor. Host: {Host}, Port: {Port}, TLS: {Tls}",
+                    _settings.Host,
+                    _settings.Port,
+                    secureSocketOptions);
 
                 await smtpClient.ConnectAsync(
                     _settings.Host,
@@ -107,7 +122,9 @@ namespace BusinessLayer.Email
             {
                 _logger.LogError(
                     ex,
-                    "Mail gönderim hatası. Konu: {Subject}",
+                    "Mail gönderim hatası. Host: {Host}, Port: {Port}, Konu: {Subject}",
+                    _settings.Host,
+                    _settings.Port,
                     request?.Subject);
 
                 return new EmailSendResultDto

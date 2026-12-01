@@ -1,4 +1,4 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
 using AquaBusinessTrackingWebUI.Services;
 using DTOLayer.Dtos.Integrations;
 using Microsoft.AspNetCore.Mvc;

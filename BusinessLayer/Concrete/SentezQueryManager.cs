@@ -1314,7 +1314,7 @@ namespace BusinessLayer.Concrete
             return sb.ToString();
         }
 
-        public async Task<SentezUpdateResponseDto?> InsertMachineRandoman(double workhours)
+        public async Task<SentezUpdateResponseDto?> InsertMachineRandoman(double workhours, double quantity)
         {
             double efficiency = (((workhours * 60) / 1440) * 100);
 
@@ -1324,14 +1324,16 @@ namespace BusinessLayer.Concrete
             sb.AppendLine("    ResourceId,");
             sb.AppendLine("    UD_Date,");
             sb.AppendLine("    UD_WorkHours,");
-            sb.AppendLine("    UD_Efficiency");
+            sb.AppendLine("    UD_Efficiency,");
+            sb.AppendLine("    UD_Quantity");
             sb.AppendLine(")");
             sb.AppendLine("VALUES");
             sb.AppendLine("(");
             sb.AppendLine("    385,");
             sb.AppendLine("    GETDATE(),");
             sb.AppendLine($"    {workhours},");
-            sb.AppendLine($"    {efficiency}");
+            sb.AppendLine($"    {efficiency},");
+            sb.AppendLine($"    {quantity}");
             sb.AppendLine(");");
 
 

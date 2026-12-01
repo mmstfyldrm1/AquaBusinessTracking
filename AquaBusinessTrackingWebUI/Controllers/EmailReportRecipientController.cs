@@ -1,6 +1,8 @@
-﻿using AquaBusinessTrackingWebUI.Models.Email;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
+using AquaBusinessTrackingWebUI.Models.Email;
 using AquaBusinessTrackingWebUI.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace AquaBusinessTrackingWebUI.Controllers
 {
@@ -8,11 +10,13 @@ namespace AquaBusinessTrackingWebUI.Controllers
     {
         private readonly AuthorizedHttpClientService _authorizedHttpClient;
         private readonly IConfiguration _configuration;
+        private readonly ApiSettings _apiSettings;
 
-        public EmailReportRecipientController(AuthorizedHttpClientService authorizedHttpClient, IConfiguration configuration)
+        public EmailReportRecipientController(AuthorizedHttpClientService authorizedHttpClient, IConfiguration configuration, IOptions<ApiSettings> apiSettings)
         {
             _authorizedHttpClient = authorizedHttpClient;
             _configuration = configuration;
+            _apiSettings = apiSettings.Value;
         }
 
         private HttpClient CreateApiClient()
@@ -38,27 +42,29 @@ namespace AquaBusinessTrackingWebUI.Controllers
             {
                 var client = CreateApiClient();
 
-                var response = await client.GetAsync(
-                    "api/EmailReportRecipient");
+                var response = await client.GetAsync($"{_apiSettings.BaseUrl}/EmailReportRecipient/list");
+                var body = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
                 {
                     TempData["Error"] =
-                        "E-posta alıcıları API üzerinden getirilemedi.";
-
+                        $"API hatası: {(int)response.StatusCode} {response.ReasonPhrase} - {body}";
                     return View(new List<EmailReportRecipientViewModel>());
                 }
 
-                var result = await response.Content
-                    .ReadFromJsonAsync<List<EmailReportRecipientViewModel>>();
+                var options = new System.Text.Json.JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                };
+
+                var result = System.Text.Json.JsonSerializer
+                    .Deserialize<List<EmailReportRecipientViewModel>>(body, options);
 
                 return View(result ?? new List<EmailReportRecipientViewModel>());
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                TempData["Error"] =
-                    "Alıcılar yüklenirken bir bağlantı hatası oluştu.";
-
+                TempData["Error"] = "Alıcılar yüklenirken hata: " + ex.Message;
                 return View(new List<EmailReportRecipientViewModel>());
             }
         }
@@ -66,8 +72,7 @@ namespace AquaBusinessTrackingWebUI.Controllers
         // Yeni alıcı ekle
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(
-            CreateEmailReportRecipientViewModel model)
+        public async Task<IActionResult> Add(CreateEmailReportRecipientViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -75,32 +80,59 @@ namespace AquaBusinessTrackingWebUI.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            try
+            var emails = model.EmailAddress
+                .Split(new[] { ',', ';', '\n', '\r', ' ' },
+                       StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(x => x.ToLowerInvariant())
+                .Distinct()
+                .ToList();
+
+            if (emails.Count == 0)
             {
-                var client = CreateApiClient();
+                TempData["Error"] = "Geçerli bir e-posta adresi bulunamadı.";
+                return RedirectToAction(nameof(Index));
+            }
 
-                var response = await client.PostAsJsonAsync(
-                    "api/EmailReportRecipient",
-                    model);
+            var invalid = emails
+                .Where(x => !System.Net.Mail.MailAddress.TryCreate(x, out _))
+                .ToList();
 
-                if (response.IsSuccessStatusCode)
+            if (invalid.Any())
+            {
+                TempData["Error"] = "Geçersiz adres(ler): " + string.Join(", ", invalid);
+                return RedirectToAction(nameof(Index));
+            }
+
+            var client = CreateApiClient();
+            int added = 0;
+            var failed = new List<string>();
+
+            foreach (var email in emails)
+            {
+                try
                 {
-                    TempData["Success"] =
-                        "E-posta alıcısı başarıyla eklendi.";
+                    var response = await client.PostAsJsonAsync(
+                        "api/EmailReportRecipient",
+                        new CreateEmailReportRecipientViewModel
+                        {
+                            ReportCode = model.ReportCode,
+                            EmailAddress = email,
+                            IsActive = model.IsActive ?? true
+                        });
+
+                    if (response.IsSuccessStatusCode) added++;
+                    else failed.Add(email);
                 }
-                else
+                catch
                 {
-                    var error = await response.Content.ReadAsStringAsync();
-
-                    TempData["Error"] =
-                        $"Alıcı eklenemedi. API yanıtı: {error}";
+                    failed.Add(email);
                 }
             }
-            catch (Exception)
-            {
-                TempData["Error"] =
-                    "E-posta alıcısı eklenirken bağlantı hatası oluştu.";
-            }
+
+            if (added > 0)
+                TempData["Success"] = $"{added} alıcı eklendi.";
+            if (failed.Count > 0)
+                TempData["Error"] = "Eklenemeyenler: " + string.Join(", ", failed);
 
             return RedirectToAction(nameof(Index));
         }

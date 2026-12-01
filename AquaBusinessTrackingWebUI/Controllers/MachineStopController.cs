@@ -1,7 +1,11 @@
-﻿using AquaBusinessTrackingWebUI.Models;
+﻿using AquaBusinessTrackingWebUI.Models.ApiSettings;
+using AquaBusinessTrackingWebUI.Models.UIGenericModal;
 using AquaBusinessTrackingWebUI.Services;
-using DTOLayer.Dtos.MachineStopDtos;
+using DTOLayer.Dtos.MachineDurationDTOs.MachineStopDTOs;
+using DTOLayer.Dtos.MachineDurationDTOs.MachineStopEquipmentDTOs;
+using DTOLayer.Dtos.MachineStopDTOs.MachineStopReasonDTO;
 using DTOLayer.Dtos.ShiftDtos;
+using DTOLayer.DTOs.MachineStopDTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Options;
@@ -47,12 +51,11 @@ namespace AquaBusinessTrackingWebUI.Controllers
 
             var response = await client.GetAsync($"{_apiSettings.BaseUrl}/MachineStop/details");
             if (!response.IsSuccessStatusCode)
-                return View(new List<MachineStopDto>());
+                return View(new List<MachineStopDTO>());
             var json = await response.Content.ReadAsStringAsync();
-            var values = JsonConvert.DeserializeObject<List<MachineStopDto>>(json);
+            var values = JsonConvert.DeserializeObject<List<MachineStopDTO>>(json);
             if (values == null || !values.Any())
-                return View(new List<MachineStopDto>());
-
+                return View(new List<MachineStopDTO>());
 
             return View(values);
         }
@@ -61,6 +64,7 @@ namespace AquaBusinessTrackingWebUI.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             await LoadShiftListAsync();
+            await LoadMachineStopListsAsync();
             ViewBag.AppUserName = User.Identity?.Name;
 
             if (id.HasValue)
@@ -75,9 +79,9 @@ namespace AquaBusinessTrackingWebUI.Controllers
                     return RedirectToAction("GetMachineStopList");
 
                 var json = await response.Content.ReadAsStringAsync();
-                var dto = JsonConvert.DeserializeObject<MachineStopDto>(json);
+                var dto = JsonConvert.DeserializeObject<MachineStopDTO>(json);
 
-                var model = new ModalViewModel<MachineStopDto>
+                var model = new ModalViewModel<MachineStopDTO>
                 {
                     Entity = dto,
                     IsEdit = true,
@@ -92,9 +96,9 @@ namespace AquaBusinessTrackingWebUI.Controllers
                 {
                     return Json(new { success = false, message = "Bu İşlem için yetkiniz bulunmamaktadır" });
                 }
-                var model = new ModalViewModel<MachineStopDto>
+                var model = new ModalViewModel<MachineStopDTO>
                 {
-                    Entity = new MachineStopDto(),
+                    Entity = new MachineStopDTO(),
                     IsEdit = false,
                     ModalTitle = "Kayıt Ekle",
                     FormAction = "Edit"
@@ -104,7 +108,7 @@ namespace AquaBusinessTrackingWebUI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(ModalViewModel<MachineStopDto> model)
+        public async Task<IActionResult> Edit(ModalViewModel<MachineStopDTO> model)
         {
             var dto = model.Entity;
             dto.DepartmentId = int.Parse(User.FindFirst("DepartmentId")?.Value);
@@ -172,6 +176,62 @@ namespace AquaBusinessTrackingWebUI.Controllers
                         Text = r.ShiftName.ToString()
                     }).ToList();
                 }
+            }
+        }
+
+        private async Task LoadMachineStopListsAsync()
+        {
+            var client = _httpClientFactory.CreateClient();
+
+            var pointsTask = GetListAsync<MachineStopPointDTO>(client, "MachineStopPoint/getall");
+            var reasonsTask = GetListAsync<MachineStopReasonDTO>(client, "MachineStopReason/getall");
+            var equipmentsTask = GetListAsync<MachineStopEquipmentDto>(client, "MachineStopEquipment/getall");
+
+            await Task.WhenAll(pointsTask, reasonsTask, equipmentsTask);
+
+            ViewBag.StopPoints = pointsTask.Result
+                .Where(x => x.IsActive)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.RecId.ToString(),
+                    Text = x.PointName ?? "-"
+                }).ToList();
+
+            ViewBag.StopReasons = reasonsTask.Result
+                .Where(x => x.IsActive)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.RecId.ToString(),
+                    Text = string.IsNullOrWhiteSpace(x.ReasonCategory)
+                        ? x.ReasonName ?? "-"
+                        : $"{x.ReasonName} ({x.ReasonCategory})"
+                }).ToList();
+
+            ViewBag.StopEquipments = equipmentsTask.Result
+                .Where(x => x.IsActive)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.RecId.ToString(),
+                    Text = x.EquipmentName ?? "-"
+                }).ToList();
+        }
+
+        // Hata olursa boş liste döner, sayfa yine açılır
+        private async Task<List<T>> GetListAsync<T>(HttpClient client, string endpoint)
+        {
+            try
+            {
+                var response = await client.GetAsync($"{_apiSettings.BaseUrl}/{endpoint}");
+
+                if (!response.IsSuccessStatusCode)
+                    return new List<T>();
+
+                var json = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<List<T>>(json) ?? new List<T>();
+            }
+            catch
+            {
+                return new List<T>();
             }
         }
     }
